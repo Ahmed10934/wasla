@@ -38,7 +38,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   msgEmptyFriend: "İlk mesajla sohbeti başlat.",
   msgDemo: "Demo sürüm: mesajlar bu cihazda kalır ve henüz gerçekten şifrelenmiyor.",
   msgE2E: "Uçtan uca", fromPost: "Paylaşılan gönderi",
-  aiTitle: "Wasla asistanı", aiBadge: "Demo asistan", aiGreeting: "Hoş geldin 🌸 Nasıl yardımcı olabilirim?",
+  aiTitle: "Wasla asistanı", aiBadge: "Yapay zeka asistanı", aiGreeting: "Hoş geldin 🌸 Nasıl yardımcı olabilirim?",
   aiPlaceholder: "Sorunu yaz…",
   aiDisclaimer: "Bu asistan yapay zeka ile çalışır ve hata yapabilir. Acil bir durum için destekle iletişime geç.",
   aiThinking: "Düşünüyor…", sug1: "Profilimi nasıl gizlerim?", sug2: "Topluluk kuralları ne?", sug3: "Bir hesabı nasıl şikayet ederim?",

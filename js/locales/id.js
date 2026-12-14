@@ -38,7 +38,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   msgEmptyFriend: "Mulai percakapan dengan pesan pertama.",
   msgDemo: "Versi demo: pesan tersimpan di perangkat ini dan belum benar-benar terenkripsi.",
   msgE2E: "Enkripsi menyeluruh", fromPost: "Kiriman dibagikan",
-  aiTitle: "Asisten Wasla", aiBadge: "Asisten demo", aiGreeting: "Selamat datang 🌸 Ada yang bisa kubantu?",
+  aiTitle: "Asisten Wasla", aiBadge: "Asisten AI", aiGreeting: "Selamat datang 🌸 Ada yang bisa kubantu?",
   aiPlaceholder: "Tulis pertanyaanmu…",
   aiDisclaimer: "Asisten ini memakai AI dan bisa salah. Untuk hal mendesak, hubungi dukungan.",
   aiThinking: "Berpikir…", sug1: "Bagaimana menjaga profil tetap privat?", sug2: "Apa aturan komunitasnya?", sug3: "Bagaimana melaporkan akun?",

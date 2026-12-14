@@ -38,7 +38,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   msgEmptyFriend: "Start the conversation with a first message.",
   msgDemo: "Demo build: messages stay on this device and are not actually encrypted yet.",
   msgE2E: "End-to-end", fromPost: "Shared post",
-  aiTitle: "Wasla assistant", aiBadge: "Demo assistant", aiGreeting: "Welcome 🌸 What can I help with?",
+  aiTitle: "Wasla assistant", aiBadge: "AI assistant", aiGreeting: "Welcome 🌸 What can I help with?",
   aiPlaceholder: "Ask a question…",
   aiDisclaimer: "This assistant is AI-powered and can make mistakes. For anything urgent, contact support.",
   aiThinking: "Thinking…", sug1: "How do I keep my profile private?", sug2: "What are the community rules?", sug3: "How do I report an account?",

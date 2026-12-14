@@ -38,7 +38,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   msgEmptyFriend: "Commence la conversation avec un premier message.",
   msgDemo: "Version démo : les messages restent sur cet appareil et ne sont pas encore chiffrés.",
   msgE2E: "Chiffré de bout en bout", fromPost: "Publication partagée",
-  aiTitle: "Assistante Wasla", aiBadge: "Assistante démo", aiGreeting: "Bienvenue 🌸 Comment puis-je aider ?",
+  aiTitle: "Assistante Wasla", aiBadge: "Assistante IA", aiGreeting: "Bienvenue 🌸 Comment puis-je aider ?",
   aiPlaceholder: "Pose ta question…",
   aiDisclaimer: "Cette assistante est propulsée par l'IA et peut se tromper. Pour toute urgence, contacte le support.",
   aiThinking: "Réflexion…", sug1: "Comment protéger mon profil ?", sug2: "Quelles sont les règles ?", sug3: "Comment signaler un compte ?",

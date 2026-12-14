@@ -38,7 +38,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   msgEmptyFriend: "Empieza la conversación con un primer mensaje.",
   msgDemo: "Versión demo: los mensajes se quedan en este dispositivo y aún no están cifrados.",
   msgE2E: "Cifrado de extremo a extremo", fromPost: "Publicación compartida",
-  aiTitle: "Asistente de Wasla", aiBadge: "Asistente demo", aiGreeting: "Bienvenida 🌸 ¿En qué te ayudo?",
+  aiTitle: "Asistente de Wasla", aiBadge: "Asistente con IA", aiGreeting: "Bienvenida 🌸 ¿En qué te ayudo?",
   aiPlaceholder: "Escribe tu pregunta…",
   aiDisclaimer: "Este asistente usa IA y puede equivocarse. Para algo urgente, contacta con soporte.",
   aiThinking: "Pensando…", sug1: "¿Cómo protejo mi perfil?", sug2: "¿Cuáles son las reglas?", sug3: "¿Cómo reporto una cuenta?",
