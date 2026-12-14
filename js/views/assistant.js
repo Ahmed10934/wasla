@@ -56,6 +56,7 @@ async function remoteAnswer(val) {
     });
     if (!res.ok) return null;
     const data = await res.json();
+    if (data && data.blocked) return t("aiRefusal");
     return data && data.reply ? String(data.reply) : null;
   } catch (e) {
     return null;

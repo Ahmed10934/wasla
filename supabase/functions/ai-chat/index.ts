@@ -39,8 +39,8 @@ function json(body: unknown, status = 200) {
 
 // Cheap output guard: block the reply if it slipped past the system rules.
 const BLOCKED = [
-  /(sex|porn|nude|sexy|flirt|dating|boyfriend|girlfriend)/i,
-  /(خمر|كحول|مخدر|جنس|عاهرة|مواعدة|حب من طرف)/i
+  /\b(porn|nudes?|explicit sex|sexting)\b/i,
+  /(إباحي|عاهرة|شرموطة|مخدرات|كحول|خمور)/
 ];
 
 Deno.serve(async (req) => {
@@ -89,7 +89,8 @@ Deno.serve(async (req) => {
     reply = String(reply).trim();
 
     if (BLOCKED.some((re) => re.test(reply))) {
-      return json({ ok: true, reply: null, reason: "blocked" });
+      // The app shows its own refusal line for this, in the member's language.
+      return json({ ok: true, blocked: true, reply: null });
     }
 
     return json({ ok: true, reply: reply || null });
