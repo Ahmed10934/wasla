@@ -40,7 +40,7 @@ export function html() {
         <div class="avatar avatar-lg" style="background:${gradientFor(name)}">${esc(initials(name))}</div>
         <div class="grow">
           <h2 class="profile-name">${esc(name)}${badge()}</h2>
-          <span class="tiny" id="profileHandle">${state.user.handle ? "@" + esc(state.user.handle) : esc(t("handleMissing"))}</span>
+          <span class="tiny" id="profileHandle">${state.user.handle ? `<span dir="ltr" style="unicode-bidi:isolate">@${esc(state.user.handle)}</span>` : esc(t("handleMissing"))}</span>
           <span class="tiny"> · ${esc(t(isPrivate ? "privateLabel" : "publicLabel"))} · ${esc(t("verifiedLabel"))}</span>
         </div>
         <button class="icon-btn" id="editNameBtn" type="button" aria-label="${esc(t("editName"))}">${icon("pencil", "ic-sm")}</button>
