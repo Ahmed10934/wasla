@@ -31,10 +31,16 @@ Deno.serve(async (req) => {
     const { report_id } = await req.json().catch(() => ({ report_id: null }));
     if (!report_id) return json({ ok: false, error: "report_id required" }, 400);
 
-    const admin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: authHeader } }
+    });
+    const { data: userData } = await asUser.auth.getUser(authHeader.replace("Bearer ", ""));
+    const caller = userData && userData.user ? userData.user.id : null;
+    if (!caller) return json({ ok: false, error: "not signed in" }, 401);
+
+    const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
     const { data: report, error } = await admin
       .from("reports")
@@ -43,6 +49,9 @@ Deno.serve(async (req) => {
       .single();
 
     if (error || !report) return json({ ok: false, error: "report not found" }, 404);
+    if (report.reporter && report.reporter !== caller) {
+      return json({ ok: false, error: "not your report" }, 403);
+    }
 
     const key = Deno.env.get("RESEND_API_KEY");
     const to = Deno.env.get("REPORT_EMAIL");

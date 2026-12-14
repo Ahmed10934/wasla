@@ -70,9 +70,15 @@ async function send() {
     const id = ins.data && ins.data.id ? ins.data.id : null;
     if (CONFIG.notifyEndpoint) {
       try {
+        const { data: sess } = await sb.auth.getSession();
+        const token = sess && sess.session ? sess.session.access_token : "";
         await fetch(CONFIG.notifyEndpoint, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            apikey: CONFIG.supabaseAnonKey,
+            authorization: "Bearer " + token
+          },
           body: JSON.stringify({ report_id: id })
         });
       } catch (e) { /* the row is saved; email is best effort */ }
