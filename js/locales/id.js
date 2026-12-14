@@ -84,6 +84,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   termsLink: "Ketentuan",
   seoTitle: "Wasla — komunitas aman untuk perempuan",
   seoDesc: "Komunitas khusus perempuan: verifikasi suara dan privasi sejak awal. Akun baru mulai dalam mode privat.",
+  yourPosts: "Postinganmu",
 } };
 
 export default LOCALE_ID;

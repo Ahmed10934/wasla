@@ -84,6 +84,7 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   termsLink: "Terms",
   seoTitle: "Wasla — ladkiyon ke liye ek surakshit community",
   seoDesc: "Sirf ladkiyon ke liye: voice verification aur shuru se privacy. Naye account private shuru hote hain.",
+  yourPosts: "Aapki posts",
 } };
 
 export default LOCALE_HI;

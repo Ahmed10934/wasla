@@ -84,6 +84,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   termsLink: "Conditions",
   seoTitle: "Wasla — une communaute sure pour les filles",
   seoDesc: "Une communaute reservee aux filles: verification vocale et confidentialite des le depart. Les nouveaux comptes sont prives.",
+  yourPosts: "Vos publications",
 } };
 
 export default LOCALE_FR;

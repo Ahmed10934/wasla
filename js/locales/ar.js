@@ -84,6 +84,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   termsLink: "الشروط",
   seoTitle: "وصلة · Wasla — مجتمع آمن للفتيات",
   seoDesc: "مجتمع للفتيات فقط: تحقق صوتي عند التسجيل، والحساب الجديد يبدأ خاصًا. منشوراتك تُعرض لمن تختارينهم فقط.",
+  yourPosts: "منشوراتك",
 } };
 
 export default LOCALE_AR;

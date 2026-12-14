@@ -84,6 +84,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   termsLink: "Terms",
   seoTitle: "Wasla — a safe community for girls",
   seoDesc: "A girls-only community with voice-verified entry and privacy from the first step. New accounts start private.",
+  yourPosts: "Your posts",
 } };
 
 export default LOCALE_EN;

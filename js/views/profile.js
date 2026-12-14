@@ -19,6 +19,18 @@ function list() {
       <p dir="${dirOf(p.lang)}">${esc(p.text || "—")}</p></div>`).join("");
 }
 
+function myGrid() {
+  const mine = state.posts.filter((p) => p.author === state.user.name);
+  if (!mine.length) return "";
+  const cells = mine.map((p) => p.media && p.media.type === "image"
+    ? `<button class="grid-cell" type="button" data-grid-post="${esc(p.id)}"><img src="${esc(p.media.src)}" alt="" loading="lazy" /></button>`
+    : `<button class="grid-cell grid-text" type="button" data-grid-post="${esc(p.id)}"><span dir="${dirOf(p.lang)}">${esc((p.text || "").slice(0, 120))}</span></button>`).join("");
+  return `<div class="profile-grid-wrap">
+      <div class="grid-head">${icon("image", "ic-sm")}<span>${esc(t("yourPosts"))}</span></div>
+      <div class="profile-grid">${cells}</div>
+    </div>`;
+}
+
 export function html() {
   const name = state.user.name || "—";
   const isPrivate = state.privacy.accountType === "private";
@@ -37,6 +49,8 @@ export function html() {
         <div class="stat"><b>${myPostCount()}</b><span>${esc(t("publish"))}</span></div>
       </div>
     </div>
+
+    ${myGrid()}
 
     <div class="card card-pad" style="margin-top:14px;">
       <div class="row-between" style="gap:14px;">

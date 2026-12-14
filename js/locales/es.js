@@ -84,6 +84,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   termsLink: "Terminos",
   seoTitle: "Wasla — una comunidad segura para chicas",
   seoDesc: "Una comunidad solo para chicas: verificacion por voz y privacidad desde el primer paso. Las cuentas nuevas empiezan privadas.",
+  yourPosts: "Tus publicaciones",
 } };
 
 export default LOCALE_ES;

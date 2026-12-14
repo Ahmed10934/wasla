@@ -330,3 +330,54 @@ html[data-theme="dark"] .ai-msg.me { color: #24101A; }
 @media (min-width: 900px) {
   .main .section-head h2 { font-size: 23px; }
 }
+
+/* ============================================================
+   Instagram-like layout: mobile-first column, story row, grid
+   ============================================================ */
+@media (max-width: 899px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .main { padding: 0 0 84px; }
+  .main .section-head { display: none; }
+  .card { border-radius: 0; border-inline: 0; }
+  .post, .composer { padding-inline: 14px; }
+  .post-media { margin-inline: -14px; border-radius: 0; }
+  .post-media img, .post-media video { border-radius: 0; }
+  .stories { margin-inline: -14px; padding-inline: 14px; }
+}
+
+/* story row */
+.stories { gap: 12px; }
+.story-ring { width: 62px; height: 62px; }
+.story-inner { width: 54px; height: 54px; }
+.story-name { font-size: 11.5px; max-width: 66px; }
+
+/* bottom bar */
+.tabbar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 40;
+  display: flex; justify-content: space-around; align-items: center;
+  gap: 0; padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  background: var(--surface); border-top: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 4px; border-radius: 12px; background: transparent; border: 0;
+  color: var(--muted); font-size: 10.5px; font-weight: 600; }
+.tab .ic { width: 24px; height: 24px; }
+.tab[aria-current="page"] { color: var(--brand-ink); background: transparent; }
+.tab[aria-current="page"] .ic { color: var(--brand); }
+@media (min-width: 900px) {
+  .tabbar { display: none; }
+  .main { padding-bottom: 24px; }
+}
+
+/* profile media grid */
+.profile-grid-wrap { margin-top: 14px; }
+.grid-head { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.profile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: var(--r-md); overflow: hidden; }
+.grid-cell { position: relative; aspect-ratio: 1 / 1; padding: 0; border: 0; background: var(--surface-2);
+  overflow: hidden; cursor: pointer; display: grid; place-items: center; }
+.grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.grid-cell.grid-text { padding: 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2); text-align: start; }
+.grid-cell.grid-text span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }

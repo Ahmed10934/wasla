@@ -84,6 +84,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   termsLink: "Kosullar",
   seoTitle: "Wasla — kizlar icin guvenli bir topluluk",
   seoDesc: "Sadece kizlara ozel topluluk: sesli dogrulama ve ilk adimdan itibaren gizlilik. Yeni hesaplar gizli baslar.",
+  yourPosts: "Gonderilerin",
 } };
 
 export default LOCALE_TR;
