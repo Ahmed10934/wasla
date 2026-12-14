@@ -85,6 +85,17 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   seoTitle: "Wasla — a safe community for girls",
   seoDesc: "A girls-only community with voice-verified entry and privacy from the first step. New accounts start private.",
   yourPosts: "Your posts",
+  adminPhoto: "Blurred photo",
+  adminPledge: "Pledge",
+  adminReportsEmpty: "No new reports",
+  adminHandled: "Mark handled",
+  adminLocked: "This page is for moderators only",
+  adminQueue: "Verification",
+  adminReports: "Reports and ratings",
+  refreshLabel: "Refresh",
+  kind_complaint: "Complaint",
+  kind_review: "Review",
+  kind_rating: "Rating",
 } };
 
 export default LOCALE_EN;

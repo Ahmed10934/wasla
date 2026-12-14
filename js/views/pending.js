@@ -18,7 +18,6 @@ export function html() {
     </div>
     <p class="tiny" style="margin-top:14px;">${esc(t("pendingAdminHint"))}</p>
     <div class="row" style="justify-content:center;margin-top:14px;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-primary" id="pendingAdminBtn" type="button">${esc(t("openAdmin"))}</button>
       <button class="btn btn-outline" id="pendingResubmit" type="button">${esc(t("resubmit"))}</button>
     </div>
   </div>`;
@@ -58,6 +57,5 @@ export function openAdminPanel() {
 }
 
 export function bind(root) {
-  root.querySelector("#pendingAdminBtn").addEventListener("click", openAdminPanel);
   root.querySelector("#pendingResubmit").addEventListener("click", () => go("auth"));
 }

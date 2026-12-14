@@ -1,7 +1,7 @@
 /* Boot: theme, language, routing, app chrome. */
 import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js";
 import { state, load, save } from "./store.js";
-import { backendOn, currentSession, myProfile } from "./backend.js";
+import { backendOn, currentSession, myProfile, whoami } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
@@ -10,6 +10,7 @@ import * as messagesView from "./views/messages.js";
 import * as assistantView from "./views/assistant.js";
 import * as profileView from "./views/profile.js";
 import * as settingsView from "./views/settings.js";
+import * as adminView from "./views/admin.js";
 
 const VIEWS = {
   auth: authView,
@@ -18,7 +19,8 @@ const VIEWS = {
   messages: messagesView,
   assistant: assistantView,
   profile: profileView,
-  settings: settingsView
+  settings: settingsView,
+  admin: adminView
 };
 
 const NAV_VIEWS = ["home", "messages", "assistant", "profile", "settings"];
@@ -111,7 +113,7 @@ function render() {
 function navigate(view) {
   if (!VIEWS[view]) view = "home";
   if (!state.user.name) view = "auth";
-  else if (state.user.status === "pending" && view !== "pending" && view !== "settings") view = "pending";
+  else if (state.user.status === "pending" && view !== "pending" && view !== "settings" && view !== "admin") view = "pending";
   current = view;
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -147,6 +149,8 @@ async function syncSession() {
     state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
     state.user.status = (profile && profile.status) || "pending";
     state.privacy.accountType = (profile && profile.visibility) || "private";
+    const who = await whoami();
+    state.user.moderator = Boolean(who && who.moderator);
     save();
   } catch (e) {
     /* offline or signed out: keep the local session */
@@ -173,7 +177,12 @@ async function boot() {
   document.getElementById("langBtn").addEventListener("click", openLangSheet);
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeSheet(); });
-  document.getElementById("adminBtn").addEventListener("click", pendingView.openAdminPanel);
+  document.getElementById("adminBtn").addEventListener("click", () => {
+    if (!state.user.moderator) return;
+    navigate("admin");
+  });
+  const adminBtn = document.getElementById("adminBtn");
+  if (adminBtn) adminBtn.hidden = !state.user.moderator;
 
   const storyView = document.getElementById("storyView");
   storyView.addEventListener("click", (e) => {

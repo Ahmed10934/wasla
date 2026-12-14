@@ -58,6 +58,14 @@ export async function myProfile(session) {
   return data || null;
 }
 
+export async function whoami() {
+  const sb = await client();
+  if (!sb) return null;
+  const { data, error } = await sb.rpc("whoami");
+  if (error) return null;
+  return data || null;
+}
+
 export async function signOutEverywhere() {
   const sb = await client();
   if (sb) await sb.auth.signOut();

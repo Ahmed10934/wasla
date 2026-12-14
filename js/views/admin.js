@@ -1,0 +1,139 @@
+/*
+ * Moderator view.
+ *
+ * Nothing here decides access. The hidden entry only appears after the database
+ * says this account is a moderator (public.whoami), and every read and write is
+ * re-checked by row-level security on the server: a visitor who guesses the view
+ * gets empty lists, and decide_verification() refuses anyone who is not a
+ * moderator. The interface is a convenience, the database is the lock.
+ */
+import { t } from "../i18n.js";
+import { esc, icon, initials, gradientFor, toast, refresh, go } from "../ui.js";
+import { state } from "../store.js";
+import { client } from "../backend.js";
+
+let tab = "queue";
+let queue = [];
+let reports = [];
+let loading = false;
+let loaded = false;
+
+function when(ts) {
+  try { return new Date(ts).toLocaleString(); } catch (e) { return ""; }
+}
+
+async function load() {
+  const sb = await client();
+  if (!sb) return;
+  loading = true;
+  refresh();
+  const [q, r] = await Promise.all([
+    sb.from("verification_requests")
+      .select("id, profile, voice_path, photo_path, pledge, status, created_at, profiles:profile(display_name)")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(50),
+    sb.from("reports")
+      .select("id, kind, stars, body, contact, status, created_at, reporter, subject_profile")
+      .eq("status", "open")
+      .order("created_at", { ascending: false })
+      .limit(50)
+  ]);
+  queue = (q.data || []);
+  reports = (r.data || []);
+  loading = false;
+  loaded = true;
+  refresh();
+}
+
+function queueList() {
+  if (loading && !loaded) return `<p class="muted">…</p>`;
+  if (!queue.length) return `<div class="empty">${icon("shield")}<p>${esc(t("adminEmpty"))}</p></div>`;
+  return queue.map((q) => {
+    const name = (q.profiles && q.profiles.display_name) || "—";
+    return `<div class="req" data-req="${esc(q.id)}">
+      <div class="avatar avatar-sm" style="background:${gradientFor(name)}">${esc(initials(name))}</div>
+      <div class="grow">
+        <div class="strong" style="font-size:14px;">${esc(name)}</div>
+        <div class="tiny">${esc(when(q.created_at))}</div>
+        <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;">
+          <span class="voice-chip">${icon("mic", "ic-sm")}${q.voice_path ? esc(t("recorded")) : "—"}</span>
+          ${q.photo_path ? `<span class="voice-chip">${icon("image", "ic-sm")}${esc(t("adminPhoto"))}</span>` : ""}
+          ${q.pledge ? `<span class="voice-chip">${icon("check", "ic-sm")}${esc(t("adminPledge"))}</span>` : ""}
+        </div>
+      </div>
+      <div class="req-actions">
+        <button class="btn btn-sm btn-primary" data-approve="${esc(q.id)}" type="button">${esc(t("approve"))}</button>
+        <button class="btn btn-sm btn-outline" data-reject="${esc(q.id)}" type="button">${esc(t("reject"))}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function reportList() {
+  if (!reports.length) return `<div class="empty">${icon("info")}<p>${esc(t("adminReportsEmpty"))}</p></div>`;
+  return reports.map((r) => `
+    <div class="req" data-report="${esc(r.id)}">
+      <div class="grow">
+        <div class="strong" style="font-size:14px;">${esc(t("kind_" + r.kind) || r.kind)}${r.stars ? ` · ${"★".repeat(r.stars)}` : ""}</div>
+        <p class="muted" style="font-size:13px;margin:4px 0;" dir="auto">${esc(r.body || "")}</p>
+        <div class="tiny">${esc(when(r.created_at))}${r.contact ? ` · ${esc(r.contact)}` : ""}</div>
+      </div>
+      <div class="req-actions">
+        <button class="btn btn-sm btn-outline" data-handle="${esc(r.id)}" type="button">${esc(t("adminHandled"))}</button>
+      </div>
+    </div>`).join("");
+}
+
+export function html() {
+  if (!state.user.moderator) {
+    return `<div class="empty">${icon("lock")}<p>${esc(t("adminLocked"))}</p></div>`;
+  }
+  return `<div class="section-head"><h2>${esc(t("adminTitle"))}</h2>
+      <button class="btn btn-sm btn-outline" id="adminRefresh" type="button">${esc(t("refreshLabel"))}</button>
+    </div>
+    <div class="seg" role="tablist">
+      <button class="seg-btn ${tab === "queue" ? "is-on" : ""}" data-admin-tab="queue" type="button">${esc(t("adminQueue"))}</button>
+      <button class="seg-btn ${tab === "reports" ? "is-on" : ""}" data-admin-tab="reports" type="button">${esc(t("adminReports"))}</button>
+    </div>
+    <div class="card card-pad" style="margin-top:12px;">
+      ${tab === "queue" ? queueList() : reportList()}
+    </div>
+    <p class="tiny" style="margin-top:12px;">${esc(t("adminNote"))}</p>`;
+}
+
+export function bind(root) {
+  const r = root.querySelector("#adminRefresh");
+  if (r) r.addEventListener("click", () => { loaded = false; load(); });
+  root.querySelectorAll("[data-admin-tab]").forEach((b) => b.addEventListener("click", () => {
+    tab = b.getAttribute("data-admin-tab");
+    refresh();
+  }));
+  root.querySelectorAll("[data-approve],[data-reject]").forEach((b) => b.addEventListener("click", async () => {
+    const approve = b.hasAttribute("data-approve");
+    const id = b.getAttribute(approve ? "data-approve" : "data-reject");
+    const sb = await client();
+    if (!sb) return;
+    const { error } = await sb.rpc("decide_verification", { request_id: id, approve });
+    if (error) { toast(error.message); return; }
+    toast(t(approve ? "adminApproved" : "adminRejected"));
+    loaded = false;
+    load();
+  }));
+  root.querySelectorAll("[data-handle]").forEach((b) => b.addEventListener("click", async () => {
+    const sb = await client();
+    if (!sb) return;
+    const { error } = await sb.from("reports").update({ status: "handled" }).eq("id", b.getAttribute("data-handle"));
+    if (error) { toast(error.message); return; }
+    loaded = false;
+    load();
+  }));
+  if (!loaded && !loading) load();
+}
+
+export function reset() {
+  loaded = false;
+  queue = [];
+  reports = [];
+  tab = "queue";
+}
