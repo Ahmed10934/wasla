@@ -1,0 +1,86 @@
+/* Settings: language, theme, data controls, moderator panel, sign-out. */
+import { t, LANGS, langName } from "../i18n.js";
+import { esc, icon, toast, openSheet, refresh, go } from "../ui.js";
+import { state, reset, signOut } from "../store.js";
+import { openAdminPanel } from "./pending.js";
+import { APP_VERSION } from "../config.js";
+
+export function html() {
+  return `<div class="section-head"><h2>${esc(t("settingsTitle"))}</h2></div>
+
+    <div class="card card-pad">
+      <div class="field-label">${esc(t("languageLabel"))}</div>
+      <div class="lang-grid" style="margin-top:8px;">
+        ${LANGS.map((code) => `<button class="lang-btn" type="button" data-setlang="${code}" aria-pressed="${code === state.lang}">
+          <span>${esc(langName(code))}</span>${icon("check", "ic-sm")}</button>`).join("")}
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:14px;">
+      <div class="field-label">${esc(t("themeLabel"))}</div>
+      <div class="segmented" style="margin-top:8px;" role="group">
+        ${[["light", "themeLight"], ["dark", "themeDark"], ["system", "themeSystem"]].map(([mode, label]) => `
+          <button data-theme-set="${mode}" aria-pressed="${state.theme === mode}">${esc(t(label))}</button>`).join("")}
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:14px;">
+      <div class="field-label">${esc(t("dataLabel"))}</div>
+      <div class="set-row">
+        <div class="grow">
+          <div class="label strong">${esc(t("resetData"))}</div>
+          <div class="hint">${esc(t("demoNote"))}</div>
+        </div>
+        <button class="btn btn-sm btn-danger" id="resetBtn" type="button">${esc(t("delete"))}</button>
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:14px;">
+      <div class="set-row">
+        <div class="grow">
+          <div class="label strong">${esc(t("adminAccess"))}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" id="adminOpenBtn" type="button">${esc(t("openAdmin"))}</button>
+      </div>
+      <p class="tiny" style="padding-bottom:10px;">${esc(t("adminNote"))}</p>
+      <div class="set-row">
+        <div class="grow">
+          <div class="label strong">${esc(t("aboutLabel"))}</div>
+          <div class="hint">${esc(t("versionLabel"))} ${esc(APP_VERSION)}</div>
+        </div>
+        <button class="btn btn-sm btn-outline" id="logoutBtn" type="button">${esc(t("logout"))}</button>
+      </div>
+    </div>`;
+}
+
+export function bind(root) {
+  root.querySelectorAll("[data-setlang]").forEach((b) => b.addEventListener("click", () => {
+    state.lang = b.getAttribute("data-setlang");
+    refresh();
+  }));
+  root.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => {
+    state.theme = b.getAttribute("data-theme-set");
+    refresh();
+  }));
+  root.querySelector("#adminOpenBtn").addEventListener("click", openAdminPanel);
+  root.querySelector("#resetBtn").addEventListener("click", () => {
+    openSheet({
+      title: t("resetData"),
+      html: `<p class="muted">${esc(t("resetConfirm"))}</p>`,
+      actions: [
+        { label: t("cancel"), cls: "btn-outline" },
+        { label: t("delete"), cls: "btn-danger", onClick: () => { reset(); go("auth"); toast(t("resetDone")); } }
+      ]
+    });
+  });
+  root.querySelector("#logoutBtn").addEventListener("click", () => {
+    openSheet({
+      title: t("logout"),
+      html: `<p class="muted">${esc(t("logoutConfirm"))}</p>`,
+      actions: [
+        { label: t("cancel"), cls: "btn-outline" },
+        { label: t("logout"), cls: "btn-primary", onClick: () => { signOut(); go("auth"); } }
+      ]
+    });
+  });
+}

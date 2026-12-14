@@ -1,0 +1,340 @@
+/* Home: stories, composer with an explicit audience, and the post list. */
+import { t, dirOf, intlLocale } from "../i18n.js";
+import { esc, icon, uid, initials, gradientFor, toast, openSheet, refresh } from "../ui.js";
+import {
+  state, AUDIENCES, AUD_KEY, visiblePosts, addPost, addStory, markStorySeen,
+  togglePostFlag, addComment, deletePost, save
+} from "../store.js";
+import { CONFIG } from "../config.js";
+
+let draft = "";
+let pendingMedia = null;   // { type, src, name }
+let storyIndex = 0;
+
+function fmtTime(ts) {
+  try {
+    return new Intl.DateTimeFormat(intlLocale(), { hour: "2-digit", minute: "2-digit" }).format(new Date(ts));
+  } catch (e) { return ""; }
+}
+
+/* ---------- stories ---------- */
+function storiesStrip() {
+  const mine = `<button class="story" type="button" data-story="new">
+      <span class="story-ring is-you"><span class="story-inner"><span class="story-add">${icon("plus")}</span></span></span>
+      <span class="story-name">${esc(t("yourStory"))}</span>
+    </button>`;
+  const items = state.stories.map((s, i) => `
+    <button class="story" type="button" data-story="${i}">
+      <span class="story-ring ${state.seen.includes(s.id) ? "is-seen" : ""}"><span class="story-inner">
+        <span class="avatar" style="background:${gradientFor(s.author)}">${esc(initials(s.author))}</span>
+      </span></span>
+      <span class="story-name">${esc(s.author)}</span>
+    </button>`).join("");
+  return `<div class="story-strip-label">${esc(t("feedStories"))}</div><div class="stories">${mine}${items}</div>`;
+}
+
+/* ---------- composer ---------- */
+function composer() {
+  const media = pendingMedia
+    ? `<div class="media-preview">${pendingMedia.type === "image"
+        ? `<img src="${esc(pendingMedia.src)}" alt="" />`
+        : `<video src="${esc(pendingMedia.src)}" controls playsinline></video>`}
+        <button class="media-remove" type="button" id="removeMedia" aria-label="${esc(t("removeMedia"))}">${icon("x", "ic-sm")}</button></div>`
+    : "";
+  const options = AUDIENCES.map((a) => `<option value="${a}">${esc(t(AUD_KEY[a]))}</option>`).join("");
+  return `<div class="card composer">
+    <div class="composer-top">
+      <div class="avatar avatar-sm" style="background:${gradientFor(state.user.name)}">${esc(initials(state.user.name))}</div>
+      <textarea id="composerInput" rows="2" maxlength="900" placeholder="${esc(t("composerPlaceholder"))}">${esc(draft)}</textarea>
+    </div>
+    ${media}
+    <p class="tiny" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start;">
+      ${icon("lock", "ic-sm")}<span>${esc(t("mediaLocalNote"))}</span>
+    </p>
+    <div class="notice" style="margin-top:10px;">
+      <strong>${esc(t("noticeTitle"))}</strong> <span>${esc(t("noticeBody"))}</span>
+    </div>
+    <div class="audience-row">
+      <span class="field-label">${esc(t("audienceLabel"))}</span>
+      <select class="select" id="audienceSelect" aria-label="${esc(t("audienceLabel"))}">${options}</select>
+    </div>
+    <div class="composer-actions">
+      <button class="attach-btn" id="pickImage" type="button">${icon("image", "ic-sm")}<span>${esc(t("addPhoto"))}</span></button>
+      <button class="attach-btn" id="pickCamera" type="button">${icon("camera", "ic-sm")}<span>${esc(t("takePhoto"))}</span></button>
+      <span class="grow"></span>
+      <button class="btn btn-primary btn-sm" id="publishBtn" type="button">${esc(t("publish"))}</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*,video/*" hidden />
+    <input type="file" id="cameraInput" accept="image/*" capture="user" hidden />
+  </div>`;
+}
+
+/* ---------- posts ---------- */
+function postCard(post) {
+  const audience = post.audience || "followers";
+  const audPill = `<span class="pill ${audience === "public" ? "pill-accent" : ""}">${audience === "public" ? "" : icon("lock", "")}${esc(t(AUD_KEY[audience]))}</span>`;
+  const media = post.media
+    ? `<div class="post-media">${post.media.type === "video"
+        ? `<video src="${esc(post.media.src)}" controls playsinline></video>`
+        : `<img src="${esc(post.media.src)}" alt="" loading="lazy" />`}</div>`
+    : "";
+  const comments = post.comments.map((c) => `
+    <div class="comment">
+      <span class="avatar avatar-sm" style="background:${gradientFor(c.author)};--sz:26px;font-size:10px;">${esc(initials(c.author))}</span>
+      <div class="comment-bubble"><strong>${esc(c.author)}</strong><span dir="auto">${esc(c.text)}</span></div>
+    </div>`).join("");
+  const mine = post.author === state.user.name;
+  return `<article class="card post" data-post="${esc(post.id)}">
+    <div class="post-head">
+      <span class="avatar" style="background:${gradientFor(post.author)}">${esc(initials(post.author))}</span>
+      <div class="grow">
+        <div class="post-author">${esc(post.author)}${mine ? ` <span class="pill pill-brand">${esc(t("youLabel"))}</span>` : ""}</div>
+        <div class="post-meta"><span>${esc(fmtTime(post.at))}</span><span>·</span>${audPill}</div>
+      </div>
+      ${mine ? `<button class="icon-btn" data-act="delete" aria-label="${esc(t("deletePost"))}">${icon("trash", "ic-sm")}</button>` : ""}
+    </div>
+    ${post.text ? `<p class="post-text" dir="${dirOf(post.lang)}">${esc(post.text)}</p>` : ""}
+    ${media}
+    <div class="post-actions">
+      <button class="act like ${post.liked ? "is-on" : ""}" data-act="like" aria-pressed="${post.liked}" aria-label="${esc(t("like"))}">
+        ${icon("heart")}<span>${post.likes}</span>
+      </button>
+      <button class="act" data-act="comment" aria-label="${esc(t("comment"))}">${icon("comment")}<span>${post.comments.length}</span></button>
+      <button class="act ${post.reposted ? "is-on" : ""}" data-act="repost" aria-pressed="${post.reposted}" aria-label="${esc(t("repost"))}">${icon("repeat")}</button>
+      <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
+      <button class="act act-menu" data-act="share" aria-label="${esc(t("share"))}">${icon("share")}</button>
+    </div>
+    <div class="comments" ${post.comments.length ? "" : "hidden"}>
+      ${comments}
+      <form class="comment-form" data-comment-form>
+        <input class="input" type="text" maxlength="240" placeholder="${esc(t("addComment"))}" aria-label="${esc(t("addComment"))}" />
+        <button class="btn btn-sm btn-primary" type="submit">${esc(t("send"))}</button>
+      </form>
+    </div>
+  </article>`;
+}
+
+export function html() {
+  const posts = visiblePosts();
+  const list = posts.length
+    ? posts.map(postCard).join("")
+    : `<div class="empty">${icon("spark")}<p>${esc(t("feedEmpty"))}</p></div>`;
+  return `<div class="section-head"><h2>${esc(t("navHome"))}</h2></div>
+    ${storiesStrip()}
+    ${composer()}
+    <div id="posts">${list}</div>`;
+}
+
+/* ---------- media ---------- */
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1000;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { resolve(canvas.toDataURL("image/jpeg", 0.82)); } catch (e) { resolve(reader.result); }
+      };
+      img.onerror = () => resolve(reader.result);
+      img.src = reader.result;
+    };
+    reader.onerror = () => resolve(null);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type) && !/^video\//.test(file.type)) { toast(t("mediaTypeError")); return; }
+  if (file.size > CONFIG.maxUploadBytes) { toast(t("mediaTooLarge")); return; }
+  if (file.type.startsWith("image/")) {
+    const src = await compressImage(file);
+    if (!src) { toast(t("mediaTypeError")); return; }
+    pendingMedia = { type: "image", src, name: file.name };
+  } else {
+    pendingMedia = { type: "video", src: URL.createObjectURL(file), name: file.name };
+  }
+  refresh();
+}
+
+function publish() {
+  const text = (document.getElementById("composerInput").value || "").trim();
+  if (!text && !pendingMedia) { document.getElementById("composerInput").focus(); return; }
+  const audience = document.getElementById("audienceSelect").value;
+  addPost({ text, media: pendingMedia ? { type: pendingMedia.type, src: pendingMedia.src } : null, audience });
+  draft = "";
+  pendingMedia = null;
+  toast(t("toastPublished"));
+  refresh();
+}
+
+/* ---------- story overlay ---------- */
+export function openStory(index) {
+  storyIndex = index;
+  paintStory();
+  document.getElementById("storyView").hidden = false;
+  const s = state.stories[storyIndex];
+  if (s) markStorySeen(s.id);
+}
+
+export function paintStory() {
+  const s = state.stories[storyIndex];
+  if (!s) { closeStory(); return; }
+  const card = document.getElementById("storyCard");
+  card.style.background = `linear-gradient(160deg, ${s.grad[0]}, ${s.grad[1]})`;
+  document.getElementById("storyBars").innerHTML = state.stories
+    .map((_, i) => `<span class="story-bar ${i <= storyIndex ? "is-full" : ""}"><span></span></span>`).join("");
+  const av = document.getElementById("storyAvatar");
+  av.textContent = initials(s.author);
+  av.style.background = "rgba(255,255,255,.22)";
+  document.getElementById("storyAuthor").textContent = s.author;
+  document.getElementById("storyWhen").textContent = t("storyDemo");
+  const textEl = document.getElementById("storyText");
+  textEl.textContent = s.text;
+  textEl.setAttribute("dir", dirOf(s.lang));
+}
+
+export function nextStory() {
+  if (storyIndex + 1 < state.stories.length) { storyIndex += 1; paintStory(); }
+  else closeStory();
+}
+
+export function closeStory() {
+  document.getElementById("storyView").hidden = true;
+  refresh();
+}
+
+function newStory() {
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="field"><label for="storyInput">${esc(t("storyPlaceholder"))}</label>
+    <textarea class="textarea" id="storyInput" rows="3" maxlength="180" placeholder="${esc(t("storyPlaceholder"))}"></textarea></div>`;
+  openSheet({
+    title: t("storyNew"),
+    node: box,
+    actions: [
+      { label: t("cancel"), cls: "btn-outline" },
+      { label: t("storyPublish"), cls: "btn-primary", onClick: () => {
+        const val = (document.getElementById("storyInput").value || "").trim();
+        if (!val) return;
+        addStory(val);
+        toast(t("storyPublished"));
+        refresh();
+      } }
+    ]
+  });
+}
+
+/* ---------- share / delete ---------- */
+function shareSheet(post) {
+  const wrap = document.createElement("div");
+  wrap.innerHTML = `<div class="stack">
+      <button class="btn btn-outline btn-block" type="button" data-share="chat">${icon("msg", "ic-sm")}${esc(t("shareToChat"))}</button>
+      <button class="btn btn-outline btn-block" type="button" data-share="profile">${icon("repeat", "ic-sm")}${esc(t("shareToProfile"))}</button>
+      <button class="btn btn-outline btn-block" type="button" data-share="copy">${icon("share", "ic-sm")}${esc(t("copy"))}</button>
+    </div>`;
+  openSheet({ title: t("share"), node: wrap });
+  wrap.querySelectorAll("[data-share]").forEach((b) => b.addEventListener("click", () => {
+    const kind = b.getAttribute("data-share");
+    if (kind === "chat") {
+      state.chats.friend.push({ id: uid("m"), who: "me", text: t("fromPost") + ": " + (post.text || ""), at: Date.now() });
+      save();
+      toast(t("sharedToChat"));
+      refresh();
+    } else if (kind === "profile") {
+      post.reposted = true;
+      save();
+      toast(t("sharedToProfile"));
+      refresh();
+    } else {
+      copyText(post.text || "");
+    }
+  }));
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(t("linkCopied"))).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast(t("linkCopied")); } catch (e) { /* ignore */ }
+  ta.remove();
+}
+
+function confirmDelete(post) {
+  openSheet({
+    title: t("deletePost"),
+    html: `<p class="muted">${esc(t("resetConfirm"))}</p>`,
+    actions: [
+      { label: t("cancel"), cls: "btn-outline" },
+      { label: t("delete"), cls: "btn-danger", onClick: () => { deletePost(post.id); toast(t("postDeleted")); refresh(); } }
+    ]
+  });
+}
+
+export function bind(root) {
+  const input = root.querySelector("#composerInput");
+  input.addEventListener("input", (e) => {
+    draft = e.target.value;
+    e.target.style.height = "auto";
+    e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px";
+  });
+
+  root.querySelector("#publishBtn").addEventListener("click", publish);
+  root.querySelector("#pickImage").addEventListener("click", () => root.querySelector("#fileInput").click());
+  root.querySelector("#pickCamera").addEventListener("click", () => root.querySelector("#cameraInput").click());
+  root.querySelector("#fileInput").addEventListener("change", (e) => { handleFile(e.target.files[0]); e.target.value = ""; });
+  root.querySelector("#cameraInput").addEventListener("change", (e) => { handleFile(e.target.files[0]); e.target.value = ""; });
+
+  const remove = root.querySelector("#removeMedia");
+  if (remove) remove.addEventListener("click", () => { pendingMedia = null; refresh(); });
+
+  root.addEventListener("click", (e) => {
+    const storyBtn = e.target.closest("[data-story]");
+    if (storyBtn) {
+      const val = storyBtn.getAttribute("data-story");
+      if (val === "new") newStory(); else openStory(Number(val));
+      return;
+    }
+    const actBtn = e.target.closest("[data-act]");
+    if (!actBtn) return;
+    const card = e.target.closest("[data-post]");
+    if (!card) return;
+    const post = state.posts.find((p) => p.id === card.getAttribute("data-post"));
+    if (!post) return;
+    const act = actBtn.getAttribute("data-act");
+    if (act === "like") { togglePostFlag(post.id, "liked"); refresh(); }
+    else if (act === "save") { togglePostFlag(post.id, "saved"); refresh(); }
+    else if (act === "repost") { togglePostFlag(post.id, "reposted"); refresh(); }
+    else if (act === "share") { shareSheet(post); }
+    else if (act === "delete") { confirmDelete(post); }
+    else if (act === "comment") {
+      const panel = card.querySelector(".comments");
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) { const field = panel.querySelector("input"); if (field) field.focus(); }
+    }
+  });
+
+  root.addEventListener("submit", (e) => {
+    const form = e.target.closest("[data-comment-form]");
+    if (!form) return;
+    e.preventDefault();
+    const card = e.target.closest("[data-post]");
+    if (!card) return;
+    const field = form.querySelector("input");
+    addComment(card.getAttribute("data-post"), field.value);
+    refresh();
+  });
+}
