@@ -77,7 +77,7 @@ async function send() {
           headers: {
             "content-type": "application/json",
             apikey: CONFIG.supabaseAnonKey,
-            authorization: "Bearer " + token
+            authorization: "Bearer " + (token || CONFIG.supabaseAnonKey)
           },
           body: JSON.stringify({ report_id: id })
         });
