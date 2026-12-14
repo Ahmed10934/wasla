@@ -79,6 +79,9 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   mediaLocalNote: "Les photos restent sur cet appareil pour l'instant. Avec le serveur, elles iront dans un stockage privé, jamais un lien public.",
   rulesTitle: "Règles de la communauté",
   demoTitle: "Version démo",
+  backendNote: "La connexion passe par Google. Les photos et extraits sont stockes dans un espace prive, jamais public.",
+  privacyLink: "Confidentialite",
+  termsLink: "Conditions",
 } };
 
 export default LOCALE_FR;

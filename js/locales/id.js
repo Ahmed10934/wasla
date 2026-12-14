@@ -79,6 +79,9 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   mediaLocalNote: "Foto masih tersimpan di perangkat ini. Setelah server terhubung, foto masuk ke penyimpanan privat, bukan tautan publik.",
   rulesTitle: "Aturan komunitas",
   demoTitle: "Versi demo",
+  backendNote: "Masuk lewat Google. Foto dan rekaman disimpan di ruang privat, bukan publik.",
+  privacyLink: "Privasi",
+  termsLink: "Ketentuan",
 } };
 
 export default LOCALE_ID;

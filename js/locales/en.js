@@ -79,6 +79,9 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   mediaLocalNote: "Photos stay on this device for now. Once the backend is connected they go into private storage, never a public link.",
   rulesTitle: "Community rules",
   demoTitle: "Demo build",
+  backendNote: "Sign-in runs through Google. Photos and clips are kept in private storage, never a public bucket.",
+  privacyLink: "Privacy",
+  termsLink: "Terms",
 } };
 
 export default LOCALE_EN;

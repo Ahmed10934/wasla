@@ -79,6 +79,9 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   mediaLocalNote: "फ़ोटो अभी इसी डिवाइस में रहती हैं। सर्वर जुड़ने पर ये निजी स्टोरेज में जाएँगी, कभी सार्वजनिक लिंक पर नहीं।",
   rulesTitle: "समुदाय के नियम",
   demoTitle: "डेमो संस्करण",
+  backendNote: "Sign-in Google se hota hai. Photos aur clips private storage me rehte hain, public nahi.",
+  privacyLink: "Privacy",
+  termsLink: "Terms",
 } };
 
 export default LOCALE_HI;

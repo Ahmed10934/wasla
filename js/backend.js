@@ -1,0 +1,64 @@
+/*
+ * Supabase client and auth helpers.
+ *
+ * The client is loaded on demand, so the offline build keeps working with no
+ * network at all: every function here returns null / no-ops when config.js has
+ * no project URL. Only the publishable (client) key is ever used.
+ */
+import { CONFIG, backendReady } from "./config.js";
+
+let clientPromise = null;
+
+export function backendOn() {
+  return backendReady();
+}
+
+export function client() {
+  if (!backendReady()) return Promise.resolve(null);
+  if (!clientPromise) {
+    clientPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+      .then(({ createClient }) => createClient(CONFIG.supabaseUrl, CONFIG.supabaseAnonKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+          flowType: "pkce"
+        }
+      }))
+      .catch(() => null);
+  }
+  return clientPromise;
+}
+
+export async function signInWithGoogle() {
+  const sb = await client();
+  if (!sb) return { error: new Error("backend not configured") };
+  const redirectTo = location.origin + location.pathname;
+  return sb.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo, queryParams: { prompt: "select_account" } }
+  });
+}
+
+export async function currentSession() {
+  const sb = await client();
+  if (!sb) return null;
+  const { data } = await sb.auth.getSession();
+  return data && data.session ? data.session : null;
+}
+
+export async function myProfile(session) {
+  const sb = await client();
+  if (!sb || !session) return null;
+  const { data } = await sb
+    .from("profiles")
+    .select("id, display_name, visibility, status")
+    .eq("id", session.user.id)
+    .maybeSingle();
+  return data || null;
+}
+
+export async function signOutEverywhere() {
+  const sb = await client();
+  if (sb) await sb.auth.signOut();
+}

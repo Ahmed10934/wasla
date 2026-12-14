@@ -79,6 +79,9 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   mediaLocalNote: "الصور بتتحفظ على جهازك بس دلوقتي. لما يتربط الباك اند، هتتحفظ في مساحة خاصة مش متاحة للعامة.",
   rulesTitle: "قواعد المجتمع",
   demoTitle: "نسخة تجريبية",
+  backendNote: "تسجيل الدخول بيتم بحساب Google، والصور والتسجيلات بتتحفظ في مساحة خاصة مش متاحة للعامة.",
+  privacyLink: "الخصوصية",
+  termsLink: "الشروط",
 } };
 
 export default LOCALE_AR;

@@ -79,6 +79,9 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   mediaLocalNote: "Fotoğraflar şimdilik bu cihazda kalıyor. Sunucu bağlanınca özel depolamaya gider, asla herkese açık bağlantıya değil.",
   rulesTitle: "Topluluk kuralları",
   demoTitle: "Demo sürüm",
+  backendNote: "Giris Google ile yapilir. Fotograflar ve kayitlar ozel alanda tutulur, herkese acik olmaz.",
+  privacyLink: "Gizlilik",
+  termsLink: "Kosullar",
 } };
 
 export default LOCALE_TR;

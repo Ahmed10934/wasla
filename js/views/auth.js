@@ -2,6 +2,7 @@
 import { t } from "../i18n.js";
 import { esc, icon, toast, refresh, go } from "../ui.js";
 import { state, save, startVerification } from "../store.js";
+import { backendOn, signInWithGoogle } from "../backend.js";
 
 let recorder = null;
 let chunks = [];
@@ -68,7 +69,8 @@ export function html() {
           </div>
         </div>
         <button class="btn btn-primary btn-block" id="submitAuth" type="button">${esc(t("submit"))}</button>
-        <p class="tiny">${esc(t("demoNote"))}</p>
+        <p class="tiny" id="authNote">${esc(backendOn() ? t("backendNote") : t("demoNote"))}</p>
+        <p class="tiny"><a href="./privacy.html" target="_blank" rel="noopener">${esc(t("privacyLink"))}</a> · <a href="./terms.html" target="_blank" rel="noopener">${esc(t("termsLink"))}</a></p>
       </div>
     </div>
   </div>`;
@@ -144,6 +146,15 @@ export function bind(root) {
   root.querySelector("#recordBtn").addEventListener("click", toggleRecording);
   root.querySelector("#submitAuth").addEventListener("click", submit);
   root.querySelector("#nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
-  root.querySelector("#methodGoogle").addEventListener("click", () => { state.user.method = "google"; save(); refresh(); });
+  root.querySelector("#methodGoogle").addEventListener("click", async () => {
+    state.user.method = "google";
+    save();
+    if (backendOn()) {
+      const res = await signInWithGoogle();
+      if (res && res.error) toast(res.error.message || "Google sign-in failed");
+      return;
+    }
+    refresh();
+  });
   root.querySelector("#methodPhone").addEventListener("click", () => { state.user.method = "phone"; save(); refresh(); });
 }

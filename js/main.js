@@ -1,6 +1,7 @@
 /* Boot: theme, language, routing, app chrome. */
 import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js";
 import { state, load, save } from "./store.js";
+import { backendOn, currentSession, myProfile } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
@@ -119,7 +120,25 @@ function openLangSheet() {
 }
 
 /* ---------- boot ---------- */
-function boot() {
+async function syncSession() {
+  if (!backendOn()) return;
+  try {
+    const session = await currentSession();
+    if (!session) return;
+    const profile = await myProfile(session);
+    const meta = session.user.user_metadata || {};
+    state.user.id = session.user.id;
+    state.user.method = "google";
+    state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
+    state.user.status = (profile && profile.status) || "pending";
+    state.privacy.accountType = (profile && profile.visibility) || "private";
+    save();
+  } catch (e) {
+    /* offline or signed out: keep the local session */
+  }
+}
+
+async function boot() {
   load();
   if (!state.lang) {
     const nav = (navigator.language || "ar").slice(0, 2).toLowerCase();
@@ -157,6 +176,7 @@ function boot() {
     mqDark.addEventListener("change", () => { if (state.theme === "system") applyTheme(); });
   }
 
+  await syncSession();
   navigate(state.user.name ? (state.user.status === "active" ? "home" : "pending") : "auth");
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
