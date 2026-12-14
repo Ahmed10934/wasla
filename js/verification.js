@@ -222,7 +222,7 @@ async function submit() {
 
     const ins = await sb.from("verification_requests").insert({
       profile: uid,
-      voice_path: voicePath,
+      audio_path: voicePath,
       photo_path: photoPath,
       note,
       pledge: true

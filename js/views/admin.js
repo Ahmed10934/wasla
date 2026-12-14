@@ -29,7 +29,7 @@ async function load() {
   refresh();
   const [q, r] = await Promise.all([
     sb.from("verification_requests")
-      .select("id, profile, voice_path, photo_path, pledge, status, created_at, profiles:profile(display_name)")
+      .select("id, profile, audio_path, photo_path, pledge, status, created_at, profiles:profile(display_name)")
       .eq("status", "pending")
       .order("created_at", { ascending: true })
       .limit(50),
@@ -57,7 +57,7 @@ function queueList() {
         <div class="strong" style="font-size:14px;">${esc(name)}</div>
         <div class="tiny">${esc(when(q.created_at))}</div>
         <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap;">
-          <span class="voice-chip">${icon("mic", "ic-sm")}${q.voice_path ? esc(t("recorded")) : "—"}</span>
+          <span class="voice-chip">${icon("mic", "ic-sm")}${q.audio_path ? esc(t("recorded")) : "—"}</span>
           ${q.photo_path ? `<span class="voice-chip">${icon("image", "ic-sm")}${esc(t("adminPhoto"))}</span>` : ""}
           ${q.pledge ? `<span class="voice-chip">${icon("check", "ic-sm")}${esc(t("adminPledge"))}</span>` : ""}
         </div>
