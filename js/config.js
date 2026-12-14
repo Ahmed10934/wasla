@@ -9,6 +9,7 @@ export const APP_VERSION = "2.0.0";
 export const CONFIG = {
   supabaseUrl: "https://uguqrafpgbnccctcjoco.supabase.co",
   supabaseAnonKey: "sb_publishable_pfhRwN8oLIqXwOJnqQZUYA_1o3q72VN", // publishable (client) key — safe in a browser, guarded by RLS. Never the secret/service key.
+  aiEndpoint: "https://uguqrafpgbnccctcjoco.supabase.co/functions/v1/ai-chat",
   notifyEndpoint: "https://uguqrafpgbnccctcjoco.supabase.co/functions/v1/notify-report",
   mediaBucket: "media",     // private bucket, signed URLs only
   signedUrlTtlSeconds: 60,

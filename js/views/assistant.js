@@ -2,6 +2,7 @@
 import { t } from "../i18n.js";
 import { esc, icon, refresh } from "../ui.js";
 import { state, pushAI } from "../store.js";
+import { CONFIG } from "../config.js";
 
 const INTENTS = [
   { key: "aiAnsPrivacy", words: ["privacy", "private", "خصوص", "privat", "gizli", "privacidad", "गोपनीय", "privasi", "gizlilik"] },
@@ -45,11 +46,26 @@ export function html() {
     </p>`;
 }
 
+async function remoteAnswer(val) {
+  if (!CONFIG.aiEndpoint) return null;
+  try {
+    const res = await fetch(CONFIG.aiEndpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json", apikey: CONFIG.supabaseAnonKey, authorization: "Bearer " + CONFIG.supabaseAnonKey },
+      body: JSON.stringify({ message: val, lang: state.lang })
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data && data.reply ? String(data.reply) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 function ask(text) {
   const val = String(text || "").trim();
   if (!val) return;
   pushAI({ who: "me", text: val, at: Date.now() });
-  const reply = answerFor(val);
   const host = document.getElementById("aiThread");
   if (host) {
     const typing = document.createElement("div");
@@ -58,10 +74,13 @@ function ask(text) {
     host.appendChild(typing);
     host.scrollTop = host.scrollHeight;
   }
-  setTimeout(() => {
+  const finish = (reply) => {
     pushAI({ who: "bot", text: reply, at: Date.now() });
     refresh();
-  }, 480);
+  };
+  remoteAnswer(val)
+    .then((remote) => finish(remote || answerFor(val)))
+    .catch(() => finish(answerFor(val)));
 }
 
 export function bind(root) {
