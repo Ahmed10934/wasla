@@ -147,6 +147,7 @@ async function syncSession() {
     state.user.id = session.user.id;
     state.user.method = "google";
     state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
+    state.user.handle = (profile && profile.handle) || "";
     state.user.status = (profile && profile.status) || "pending";
     state.privacy.accountType = (profile && profile.visibility) || "private";
     const ver = await myVerification(session);

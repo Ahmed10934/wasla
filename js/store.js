@@ -20,7 +20,7 @@ export function freshState() {
     v: 2,
     lang: null,
     theme: "system",
-    user: { name: "", status: "guest", method: null, voice: false, moderator: false },
+    user: { name: "", handle: "", status: "guest", method: null, voice: false, moderator: false },
     privacy: { accountType: "private", hideFollowing: false },
     posts: [],
     stories: [],

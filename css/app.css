@@ -394,3 +394,28 @@ html[data-theme="dark"] .ai-msg.me { color: #24101A; }
 .star .ic { width: 22px; height: 22px; }
 .star.is-on { color: var(--brand); }
 .star.is-on .ic { fill: var(--brand); }
+
+/* ============================================================
+   Phone scaling: stop the browser from zooming or enlarging
+   ============================================================ */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { max-width: 100%; overflow-x: hidden; }
+img, video, canvas, svg { max-width: 100%; }
+.main, .layout, .side, .rail { min-width: 0; }
+.card, .post, .composer, .auth-card, .profile-card { min-width: 0; }
+
+/* iOS zooms any field it focuses under 16px, which reads as "the site is zoomed" */
+@media (max-width: 899px) {
+  .input, textarea.input, select.select, input[type="text"], input[type="tel"],
+  input[type="email"], input[type="password"], textarea {
+    font-size: 16px;
+  }
+  .composer textarea { font-size: 16px; }
+}
+
+/* Fluid type instead of fixed desktop sizes */
+.section-head h2 { font-size: clamp(18px, 4.6vw, 23px); }
+.hero-quote { font-size: clamp(24px, 6.4vw, 34px); }
+.post-text { font-size: clamp(14px, 3.9vw, 15.5px); }
+.profile-name { font-size: clamp(17px, 4.6vw, 20px); }
+.pending h2 { font-size: clamp(18px, 4.8vw, 22px); }

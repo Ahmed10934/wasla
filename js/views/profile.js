@@ -2,6 +2,7 @@
 import { t, dirOf } from "../i18n.js";
 import { esc, icon, initials, gradientFor, toast, openSheet, refresh } from "../ui.js";
 import { state, myPostCount, setAccountType, setHideFollowing, addFeedback } from "../store.js";
+import { setHandle, saveDisplayName, backendOn } from "../backend.js";
 
 let tab = "reposts";
 let rating = 5;
@@ -39,7 +40,8 @@ export function html() {
         <div class="avatar avatar-lg" style="background:${gradientFor(name)}">${esc(initials(name))}</div>
         <div class="grow">
           <h2 class="profile-name">${esc(name)}${badge()}</h2>
-          <span class="tiny">${esc(t(isPrivate ? "privateLabel" : "publicLabel"))} · ${esc(t("verifiedLabel"))}</span>
+          <span class="tiny" id="profileHandle">${state.user.handle ? "@" + esc(state.user.handle) : esc(t("handleMissing"))}</span>
+          <span class="tiny"> · ${esc(t(isPrivate ? "privateLabel" : "publicLabel"))} · ${esc(t("verifiedLabel"))}</span>
         </div>
         <button class="icon-btn" id="editNameBtn" type="button" aria-label="${esc(t("editName"))}">${icon("pencil", "ic-sm")}</button>
       </div>
@@ -98,25 +100,73 @@ export function html() {
     </div>`;
 }
 
-function editName() {
+function editIdentity() {
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="field"><label for="editNameInput">${esc(t("nameLabel"))}</label>
-    <input class="input" id="editNameInput" type="text" maxlength="40" value="${esc(state.user.name)}" /></div>`;
+  wrap.innerHTML = `
+    <div class="field">
+      <label for="editNameInput">${esc(t("nameLabel"))}</label>
+      <input class="input" id="editNameInput" type="text" maxlength="40" value="${esc(state.user.name)}" />
+      <p class="tiny">${esc(t("nameHint"))}</p>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label for="editHandleInput">${esc(t("handleLabel"))}</label>
+      <div class="row" style="gap:6px;align-items:center;">
+        <span class="muted">@</span>
+        <input class="input" id="editHandleInput" type="text" maxlength="20" dir="ltr"
+               value="${esc(state.user.handle || "")}" placeholder="${esc(t("handlePlaceholder"))}" />
+      </div>
+      <p class="tiny" id="handleHint">${esc(t("handleHint"))}</p>
+    </div>`;
   openSheet({
-    title: t("editName"),
+    title: t("editIdentity"),
     node: wrap,
     actions: [
       { label: t("cancel"), cls: "btn-outline" },
-      { label: t("save"), cls: "btn-primary", onClick: () => {
-        const val = (document.getElementById("editNameInput").value || "").trim();
-        if (val) { state.user.name = val; toast(t("toastSaved")); refresh(); }
+      { label: t("save"), cls: "btn-primary", onClick: async () => {
+        const name = (document.getElementById("editNameInput").value || "").trim();
+        const handle = (document.getElementById("editHandleInput").value || "").trim().replace(/^@+/, "");
+        const hint = document.getElementById("handleHint");
+        const setHint = (msg, bad) => {
+          if (!hint) return;
+          hint.textContent = msg;
+          hint.style.color = bad ? "var(--danger)" : "var(--muted)";
+        };
+
+        if (!name) { setHint(t("errName"), true); return; }
+
+        if (handle && !/^[A-Za-z0-9_\u0600-\u06FF]{3,20}$/.test(handle)) {
+          setHint(t("handleShape"), true);
+          return;
+        }
+
+        if (backendOn()) {
+          if (name !== state.user.name) {
+            const res = await saveDisplayName(name);
+            if (res.error) { setHint(res.error.message, true); return; }
+          }
+          if (handle && handle !== state.user.handle) {
+            const res = await setHandle(handle);
+            if (res.error) {
+              const msg = String(res.error.message || "");
+              setHint(msg.includes("handle_taken") ? t("handleTaken") : msg.includes("handle_shape") ? t("handleShape") : msg, true);
+              return;
+            }
+            state.user.handle = res.handle || handle;
+          }
+        } else if (handle) {
+          state.user.handle = handle;
+        }
+
+        state.user.name = name;
+        toast(t("toastSaved"));
+        refresh();
       } }
     ]
   });
 }
 
 export function bind(root) {
-  root.querySelector("#editNameBtn").addEventListener("click", editName);
+  root.querySelector("#editNameBtn").addEventListener("click", editIdentity);
 
   root.querySelector("#privateSwitch").addEventListener("change", (e) => {
     const goingPublic = !e.target.checked;

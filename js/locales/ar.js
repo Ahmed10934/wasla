@@ -140,6 +140,14 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   fbTooShort: "اكتبي شيئًا أولًا",
   fbNeedsSignIn: "سجّلي الدخول أولًا",
   fbPrivacy: "تُقرأ الرسالة من المشرفات فقط، ولا تُنشر أبدًا.",
+  handleLabel: "اسم المستخدم (المعرّف)",
+  handlePlaceholder: "مثال: sara_ahmed",
+  handleHint: "٣ إلى ٢٠ حرفًا: حروف عربية أو إنجليزية، أرقام، أو _",
+  handleShape: "اسم المستخدم غير صالح: من 3 إلى 20 حرفًا، حروف أو أرقام أو _ فقط",
+  handleTaken: "اسم المستخدم محجوز، جرّبي اسمًا آخر",
+  handleMissing: "لم تختاري اسم مستخدم بعد",
+  editIdentity: "الاسم واسم المستخدم",
+  nameHint: "الاسم الظاهر للعضويات",
 } };
 
 export default LOCALE_AR;

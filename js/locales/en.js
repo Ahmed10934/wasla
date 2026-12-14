@@ -140,6 +140,14 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   fbTooShort: "Write something first",
   fbNeedsSignIn: "Sign in first",
   fbPrivacy: "Only moderators read this. It is never published.",
+  handleLabel: "Username (handle)",
+  handlePlaceholder: "e.g. sara_ahmed",
+  handleHint: "3 to 20 characters: Arabic or Latin letters, digits, or _",
+  handleShape: "That username is not valid: 3 to 20 letters, digits or _ only",
+  handleTaken: "That username is taken, try another",
+  handleMissing: "No username yet",
+  editIdentity: "Name and username",
+  nameHint: "The name other members see",
 } };
 
 export default LOCALE_EN;

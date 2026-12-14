@@ -52,10 +52,34 @@ export async function myProfile(session) {
   if (!sb || !session) return null;
   const { data } = await sb
     .from("profiles")
-    .select("id, display_name, visibility, status")
+    .select("id, display_name, handle, visibility, status")
     .eq("id", session.user.id)
     .maybeSingle();
   return data || null;
+}
+
+export async function setHandle(candidate) {
+  const sb = await client();
+  if (!sb) return { error: new Error("backend not configured") };
+  const { data, error } = await sb.rpc("set_handle", { candidate });
+  return { handle: data, error };
+}
+
+export async function handleAvailable(candidate) {
+  const sb = await client();
+  if (!sb) return null;
+  const { data } = await sb.rpc("handle_available", { candidate });
+  return data === true;
+}
+
+export async function saveDisplayName(name) {
+  const sb = await client();
+  if (!sb) return { error: new Error("backend not configured") };
+  const { data: auth } = await sb.auth.getUser();
+  const uid = auth && auth.user ? auth.user.id : null;
+  if (!uid) return { error: new Error("not signed in") };
+  const { error } = await sb.from("profiles").update({ display_name: name }).eq("id", uid);
+  return { error };
 }
 
 export async function myVerification(session) {
