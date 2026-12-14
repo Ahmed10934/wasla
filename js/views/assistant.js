@@ -67,6 +67,7 @@ function ask(text) {
   const val = String(text || "").trim();
   if (!val) return;
   pushAI({ who: "me", text: val, at: Date.now() });
+  refresh();
   const host = document.getElementById("aiThread");
   if (host) {
     const typing = document.createElement("div");
