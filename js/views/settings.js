@@ -2,7 +2,6 @@
 import { t, LANGS, langName } from "../i18n.js";
 import { esc, icon, toast, openSheet, refresh, go } from "../ui.js";
 import { state, reset, signOut } from "../store.js";
-import { openAdminPanel } from "./pending.js";
 import { APP_VERSION } from "../config.js";
 
 export function html() {
@@ -35,7 +34,7 @@ export function html() {
       </div>
     </div>
 
-    <div class="card card-pad" style="margin-top:14px;">
+    ${state.user.moderator ? `<div class="card card-pad" style="margin-top:14px;">
       <div class="set-row">
         <div class="grow">
           <div class="label strong">${esc(t("adminAccess"))}</div>
@@ -43,6 +42,8 @@ export function html() {
         <button class="btn btn-sm btn-outline" id="adminOpenBtn" type="button">${esc(t("openAdmin"))}</button>
       </div>
       <p class="tiny" style="padding-bottom:10px;">${esc(t("adminNote"))}</p>
+    </div>` : ""}
+    <div class="card card-pad" style="margin-top:14px;">
       <div class="set-row">
         <div class="grow">
           <div class="label strong">${esc(t("aboutLabel"))}</div>
@@ -62,7 +63,8 @@ export function bind(root) {
     state.theme = b.getAttribute("data-theme-set");
     refresh();
   }));
-  root.querySelector("#adminOpenBtn").addEventListener("click", openAdminPanel);
+  const adminOpen = root.querySelector("#adminOpenBtn");
+  if (adminOpen) adminOpen.addEventListener("click", () => go("admin"));
   root.querySelector("#resetBtn").addEventListener("click", () => {
     openSheet({
       title: t("resetData"),

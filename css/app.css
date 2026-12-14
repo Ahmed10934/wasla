@@ -381,3 +381,10 @@ html[data-theme="dark"] .ai-msg.me { color: #24101A; }
 .grid-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .grid-cell.grid-text { padding: 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2); text-align: start; }
 .grid-cell.grid-text span { display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ---------------- voice verification ---------------- */
+.rec-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 14px; }
+.rec-bar > span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #D4568A); transition: width .12s linear; }
+.pledge { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; }
+.pledge input { margin-top: 3px; accent-color: var(--brand); }
+.btn[disabled] { opacity: .5; pointer-events: none; }

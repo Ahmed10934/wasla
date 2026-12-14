@@ -1,7 +1,7 @@
 /* Boot: theme, language, routing, app chrome. */
 import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js";
 import { state, load, save } from "./store.js";
-import { backendOn, currentSession, myProfile, whoami } from "./backend.js";
+import { backendOn, currentSession, myProfile, whoami, myVerification } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
@@ -149,6 +149,8 @@ async function syncSession() {
     state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
     state.user.status = (profile && profile.status) || "pending";
     state.privacy.accountType = (profile && profile.visibility) || "private";
+    const ver = await myVerification(session);
+    state.user.verifySubmitted = Boolean(ver);
     const who = await whoami();
     state.user.moderator = Boolean(who && who.moderator);
     save();

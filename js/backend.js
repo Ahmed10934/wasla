@@ -58,6 +58,19 @@ export async function myProfile(session) {
   return data || null;
 }
 
+export async function myVerification(session) {
+  const sb = await client();
+  if (!sb || !session) return null;
+  const { data } = await sb
+    .from("verification_requests")
+    .select("id, status, created_at")
+    .eq("profile", session.user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data || null;
+}
+
 export async function whoami() {
   const sb = await client();
   if (!sb) return null;
