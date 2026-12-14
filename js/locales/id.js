@@ -82,6 +82,8 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   backendNote: "Masuk lewat Google. Foto dan rekaman disimpan di ruang privat, bukan publik.",
   privacyLink: "Privasi",
   termsLink: "Ketentuan",
+  seoTitle: "Wasla — komunitas aman untuk perempuan",
+  seoDesc: "Komunitas khusus perempuan: verifikasi suara dan privasi sejak awal. Akun baru mulai dalam mode privat.",
 } };
 
 export default LOCALE_ID;

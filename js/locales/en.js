@@ -82,6 +82,8 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   backendNote: "Sign-in runs through Google. Photos and clips are kept in private storage, never a public bucket.",
   privacyLink: "Privacy",
   termsLink: "Terms",
+  seoTitle: "Wasla — a safe community for girls",
+  seoDesc: "A girls-only community with voice-verified entry and privacy from the first step. New accounts start private.",
 } };
 
 export default LOCALE_EN;

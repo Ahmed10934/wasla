@@ -82,6 +82,8 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   backendNote: "Giris Google ile yapilir. Fotograflar ve kayitlar ozel alanda tutulur, herkese acik olmaz.",
   privacyLink: "Gizlilik",
   termsLink: "Kosullar",
+  seoTitle: "Wasla — kizlar icin guvenli bir topluluk",
+  seoDesc: "Sadece kizlara ozel topluluk: sesli dogrulama ve ilk adimdan itibaren gizlilik. Yeni hesaplar gizli baslar.",
 } };
 
 export default LOCALE_TR;

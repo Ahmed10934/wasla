@@ -82,6 +82,8 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   backendNote: "El acceso se hace con Google. Las fotos y clips se guardan en un espacio privado, nunca publico.",
   privacyLink: "Privacidad",
   termsLink: "Terminos",
+  seoTitle: "Wasla — una comunidad segura para chicas",
+  seoDesc: "Una comunidad solo para chicas: verificacion por voz y privacidad desde el primer paso. Las cuentas nuevas empiezan privadas.",
 } };
 
 export default LOCALE_ES;

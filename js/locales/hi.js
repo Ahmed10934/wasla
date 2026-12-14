@@ -82,6 +82,8 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   backendNote: "Sign-in Google se hota hai. Photos aur clips private storage me rehte hain, public nahi.",
   privacyLink: "Privacy",
   termsLink: "Terms",
+  seoTitle: "Wasla — ladkiyon ke liye ek surakshit community",
+  seoDesc: "Sirf ladkiyon ke liye: voice verification aur shuru se privacy. Naye account private shuru hote hain.",
 } };
 
 export default LOCALE_HI;

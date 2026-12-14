@@ -82,6 +82,8 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   backendNote: "La connexion passe par Google. Les photos et extraits sont stockes dans un espace prive, jamais public.",
   privacyLink: "Confidentialite",
   termsLink: "Conditions",
+  seoTitle: "Wasla — une communaute sure pour les filles",
+  seoDesc: "Une communaute reservee aux filles: verification vocale et confidentialite des le depart. Les nouveaux comptes sont prives.",
 } };
 
 export default LOCALE_FR;

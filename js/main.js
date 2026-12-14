@@ -42,10 +42,25 @@ function applyTheme() {
 }
 
 /* ---------- chrome ---------- */
+function applySeo() {
+  const title = t("seoTitle");
+  const desc = t("seoDesc");
+  if (title) document.title = title;
+  const meta = document.querySelector('meta[name="description"]');
+  if (meta && desc) meta.setAttribute("content", desc);
+  const ogTitle = document.querySelector('meta[property="og:title"]');
+  if (ogTitle && title) ogTitle.setAttribute("content", title);
+  const ogDesc = document.querySelector('meta[property="og:description"]');
+  if (ogDesc && desc) ogDesc.setAttribute("content", desc);
+  const ogLocale = document.querySelector('meta[property="og:locale"]');
+  if (ogLocale) ogLocale.setAttribute("content", { ar: "ar_EG", en: "en_GB", fr: "fr_FR", es: "es_ES", tr: "tr_TR", hi: "hi_IN", id: "id_ID" }[state.lang] || "ar_EG");
+}
+
 function renderChrome() {
   const signedIn = Boolean(state.user.name);
   document.body.classList.toggle("guest", !signedIn);
   applyI18n(document);
+  applySeo();
 
   const mark = document.getElementById("brandMark");
   if (mark) mark.textContent = state.lang === "ar" ? "و" : "W";
