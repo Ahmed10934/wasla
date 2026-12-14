@@ -7,7 +7,7 @@
 //
 // Deploy:  supabase functions deploy ai-chat
 // Secrets: NVIDIA_API_KEY (from build.nvidia.com), optional NVIDIA_MODEL
-//          (default meta/llama-3.1-8b-instruct).
+//          (default z-ai/glm-5.3-flash, a fast model that answers in Arabic).
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("NVIDIA_API_KEY");
     if (!key) return json({ ok: true, reply: null, reason: "model not configured" });
 
-    const model = Deno.env.get("NVIDIA_MODEL") ?? "meta/llama-3.1-8b-instruct";
+    const model = Deno.env.get("NVIDIA_MODEL") ?? "z-ai/glm-5.3-flash";
     const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -71,8 +71,11 @@ Deno.serve(async (req) => {
         ],
         temperature: 0.3,
         top_p: 0.9,
-        max_tokens: 220,
-        stream: false
+        max_tokens: 900,
+        stream: false,
+        // The newer NVIDIA-hosted models think before answering; switch that off
+        // so the member gets a short reply instead of a reasoning dump.
+        chat_template_kwargs: { enable_thinking: false }
       })
     });
 
