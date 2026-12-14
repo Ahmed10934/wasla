@@ -124,6 +124,22 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   verifModeratorNote: "طلبك عند المشرفة. عادةً تصل الموافقة خلال 24 ساعة.",
   verifNeedsBackend: "الخدمة غير متصلة الآن",
   verifNeedsSignIn: "سجّلي الدخول أولًا",
+  fbTitle: "رأيك أو شكوى",
+  fbIntro: "اكتبي لنا ما حدث. يصل للمشرفة، ونرد على بريدك إن تركتِ وسيلة تواصل.",
+  fbKind: "النوع",
+  fbKindRating: "تقييم الموقع",
+  fbKindReview: "مراجعة",
+  fbKindComplaint: "شكوى",
+  fbStars: "التقييم",
+  fbPlaceholder: "اكتبي التفاصيل هنا…",
+  fbContact: "بريد أو رقم للتواصل (اختياري)",
+  fbSend: "إرسال",
+  fbSending: "جارٍ الإرسال…",
+  fbSent: "وصلت رسالتك، شكرًا لك",
+  fbFailed: "تعذّر الإرسال، حاولي مرة أخرى",
+  fbTooShort: "اكتبي شيئًا أولًا",
+  fbNeedsSignIn: "سجّلي الدخول أولًا",
+  fbPrivacy: "تُقرأ الرسالة من المشرفات فقط، ولا تُنشر أبدًا.",
 } };
 
 export default LOCALE_AR;

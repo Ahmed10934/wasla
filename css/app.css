@@ -388,3 +388,9 @@ html[data-theme="dark"] .ai-msg.me { color: #24101A; }
 .pledge { background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; }
 .pledge input { margin-top: 3px; accent-color: var(--brand); }
 .btn[disabled] { opacity: .5; pointer-events: none; }
+
+/* ---------------- feedback stars ---------------- */
+.star { background: transparent; border: 0; padding: 2px; cursor: pointer; color: var(--line); }
+.star .ic { width: 22px; height: 22px; }
+.star.is-on { color: var(--brand); }
+.star.is-on .ic { fill: var(--brand); }

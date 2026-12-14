@@ -1,5 +1,5 @@
 /* Offline shell. Bump CACHE when you change any cached file. */
-const CACHE = "wasla-v2.5.0";
+const CACHE = "wasla-v2.6.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const ASSETS = [
   "./js/config.js",
   "./js/backend.js",
   "./js/verification.js",
+  "./js/feedback.js",
   "./js/locales/ar.js",
   "./js/locales/en.js",
   "./js/locales/fr.js",

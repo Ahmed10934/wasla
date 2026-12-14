@@ -3,6 +3,7 @@ import { t, LANGS, langName } from "../i18n.js";
 import { esc, icon, toast, openSheet, refresh, go } from "../ui.js";
 import { state, reset, signOut } from "../store.js";
 import { APP_VERSION } from "../config.js";
+import * as feedback from "../feedback.js";
 
 export function html() {
   return `<div class="section-head"><h2>${esc(t("settingsTitle"))}</h2></div>
@@ -34,6 +35,8 @@ export function html() {
       </div>
     </div>
 
+    ${feedback.cardHtml()}
+
     ${state.user.moderator ? `<div class="card card-pad" style="margin-top:14px;">
       <div class="set-row">
         <div class="grow">
@@ -63,6 +66,7 @@ export function bind(root) {
     state.theme = b.getAttribute("data-theme-set");
     refresh();
   }));
+  feedback.bind(root);
   const adminOpen = root.querySelector("#adminOpenBtn");
   if (adminOpen) adminOpen.addEventListener("click", () => go("admin"));
   root.querySelector("#resetBtn").addEventListener("click", () => {

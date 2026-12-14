@@ -9,6 +9,7 @@ export const APP_VERSION = "2.0.0";
 export const CONFIG = {
   supabaseUrl: "https://uguqrafpgbnccctcjoco.supabase.co",
   supabaseAnonKey: "sb_publishable_pfhRwN8oLIqXwOJnqQZUYA_1o3q72VN", // publishable (client) key — safe in a browser, guarded by RLS. Never the secret/service key.
+  notifyEndpoint: "",       // Supabase Edge Function that emails new reports
   mediaBucket: "media",     // private bucket, signed URLs only
   signedUrlTtlSeconds: 60,
   maxUploadBytes: 4 * 1024 * 1024

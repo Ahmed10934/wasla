@@ -124,6 +124,22 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   verifModeratorNote: "Your request is with a moderator. Approval usually arrives within 24 hours.",
   verifNeedsBackend: "Service is not connected right now",
   verifNeedsSignIn: "Sign in first",
+  fbTitle: "Feedback or complaint",
+  fbIntro: "Tell us what happened. It reaches a moderator, and we reply if you leave a contact.",
+  fbKind: "Type",
+  fbKindRating: "Site rating",
+  fbKindReview: "Review",
+  fbKindComplaint: "Complaint",
+  fbStars: "Rating",
+  fbPlaceholder: "Write the details here…",
+  fbContact: "Email or number (optional)",
+  fbSend: "Send",
+  fbSending: "Sending…",
+  fbSent: "Your message arrived, thank you",
+  fbFailed: "Could not send, please try again",
+  fbTooShort: "Write something first",
+  fbNeedsSignIn: "Sign in first",
+  fbPrivacy: "Only moderators read this. It is never published.",
 } };
 
 export default LOCALE_EN;
