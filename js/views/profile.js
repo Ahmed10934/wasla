@@ -37,7 +37,7 @@ export function html() {
   const isPrivate = state.privacy.accountType === "private";
   return `<div class="card profile-card">
       <div class="profile-top">
-        <div class="avatar avatar-lg" style="background:${gradientFor(name)}">${esc(initials(name))}</div>
+        <div class="avatar profile-avatar" aria-hidden="true" style="background-image:${gradientFor(name)}">${esc(initials(name))}</div>
         <div class="grow">
           <h2 class="profile-name">${esc(name)}${badge()}</h2>
           <span class="tiny" id="profileHandle">${state.user.handle ? `<span dir="ltr" style="unicode-bidi:isolate">@${esc(state.user.handle)}</span>` : esc(t("handleMissing"))}</span>
