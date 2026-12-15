@@ -38,6 +38,36 @@
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
+/* ---------- accent presets ----------
+   One colour drives the whole app. Set data-accent on <html> and every brand
+   surface follows: buttons, links, badges, rings, focus states. Nothing below
+   should hardcode a hex again. */
+html[data-accent="rose"] { --brand: #CC1B72; --brand-ink: #A50F5E; --brand-soft: #FBE9EF; --brand-ring: rgba(204, 27, 114, .22); }
+html[data-accent="plum"] { --brand: #7B3F9E; --brand-ink: #5E2C7C; --brand-soft: #F3EAF8; --brand-ring: rgba(123, 63, 158, .22); }
+html[data-accent="teal"] { --brand: #0E7C6B; --brand-ink: #0A5A4E; --brand-soft: #E4F3F0; --brand-ring: rgba(14, 124, 107, .22); }
+html[data-accent="amber"] { --brand: #B26A00; --brand-ink: #8A5200; --brand-soft: #FDF0DC; --brand-ring: rgba(178, 106, 0, .22); }
+html[data-theme="dark"][data-accent="rose"] { --brand: #FF6FBE; --brand-ink: #FFA6C3; --brand-soft: #2B1720; --brand-ring: rgba(240, 119, 159, .3); }
+html[data-theme="dark"][data-accent="plum"] { --brand: #C79BE8; --brand-ink: #DCC0F2; --brand-soft: #241A2C; --brand-ring: rgba(199, 155, 232, .3); }
+html[data-theme="dark"][data-accent="teal"] { --brand: #4EC3B1; --brand-ink: #8FE0D3; --brand-soft: #10302B; --brand-ring: rgba(78, 195, 177, .3); }
+html[data-theme="dark"][data-accent="amber"] { --brand: #E7A63C; --brand-ink: #F2C778; --brand-soft: #2E2314; --brand-ring: rgba(231, 166, 60, .3); }
+
+/* ---------- glass ----------
+   Used only where something floats over content: the header, sheets, the
+   composer. One blur, capped, with a solid fallback and no blur at all when the
+   device asks for reduced transparency or reduced motion. */
+.glass {
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+}
+@supports not (backdrop-filter: blur(4px)) {
+  .glass { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
+  .glass { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
 html[data-theme="dark"] {
   color-scheme: dark;
   --paper: #12100F;
@@ -124,8 +154,8 @@ a { color: var(--brand-ink); }
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: 10px;
   padding: calc(10px + var(--safe-top)) 16px 10px;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(14px);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
   border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: inherit; }

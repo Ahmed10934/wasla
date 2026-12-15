@@ -81,6 +81,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   fbPlaceholder: "ملاحظاتك أو المشكلة اللي واجهتك…", fbSend: "إرسال التقييم",
   fbSaved: "اتحفظ تقييمك على الجهاز", fbRate1: "ضعيف", fbRate2: "مقبول", fbRate3: "جيد",
   fbRate4: "جيد جداً", fbRate5: "ممتاز",
+  accentLabel: "لون التطبيق", accentRose: "وردي", accentPlum: "بنفسجي", accentTeal: "أخضر مزرق", accentAmber: "عنبري",
   settingsTitle: "الإعدادات", languageLabel: "اللغة", themeLabel: "المظهر",
   themeLight: "فاتح", themeDark: "غامق", themeSystem: "حسب النظام",
   dataLabel: "بياناتك", resetData: "مسح بيانات التجربة", resetConfirm: "هيتحذف كل حاجة على الجهاز. متأكدة؟",
