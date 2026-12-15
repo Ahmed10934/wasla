@@ -132,6 +132,7 @@ export function bind(root) {
 
   const back = root.querySelector("#threadBack");
   if (back) back.addEventListener("click", () => {
+    if (open && !readMarked) { readMarked = true; markRead(open.id); }
     open = null; msgs = []; lastKey = ""; loaded = false; draft = "";
     retentionLoaded = false; readMarked = false;
     refresh();
@@ -181,10 +182,6 @@ export function bind(root) {
     retentionLoaded = true;
     threadRetention(open.id).then((res) => { retention = res.data || DEFAULT_RETENTION; refresh(); });
   }
-  if (open && !readMarked) {
-    readMarked = true;
-    markRead(open.id);
-  }
   if (!loaded && !loading) load();
 }
 
@@ -226,7 +223,10 @@ function ensureTimer() {
   if (timer) return;
   timer = setInterval(() => {
     const onScreen = document.getElementById("thread") || document.getElementById("inbox");
-    if (!onScreen) { clearInterval(timer); timer = null; loaded = false; return; }
+    if (!onScreen) {
+      if (open && !readMarked) { readMarked = true; markRead(open.id); }
+      clearInterval(timer); timer = null; loaded = false; return;
+    }
     if (document.visibilityState && document.visibilityState !== "visible") return;
     load();
   }, 4000);
