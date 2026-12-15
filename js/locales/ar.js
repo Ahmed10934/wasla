@@ -33,6 +33,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   verifiedLabel: "موثّقة", youLabel: "أنتِ", justNow: "الآن", deletePost: "حذف المنشور", postDeleted: "اتحذف المنشور",
   storyNew: "قصة جديدة", storyPlaceholder: "اكتبي قصتك…", storyPublish: "نشر القصة",
   storyPublished: "نُشرت قصتك ٢٤ ساعة", storyDemo: "قصة تجريبية", storyClose: "إغلاق القصة",
+  viewAllComments: "شوف كل التعليقات",
   msgTitle: "الرسائل", tabSelf: "مساحتي", tabFriend: "محادثة", msgPlaceholder: "اكتبي رسالة…",
   msgEmptySelf: "مساحة خاصة بيكِ. اللي تكتبيه هنا مش بيتبعت لحد.",
   msgEmptyFriend: "ابدئي المحادثة بأول رسالة.",

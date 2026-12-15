@@ -33,6 +33,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   verifiedLabel: "Verified", youLabel: "You", justNow: "just now", deletePost: "Delete post", postDeleted: "Post deleted",
   storyNew: "New story", storyPlaceholder: "Write your story…", storyPublish: "Publish story",
   storyPublished: "Your story is live for 24 hours", storyDemo: "Demo story", storyClose: "Close story",
+  viewAllComments: "View all comments",
   msgTitle: "Messages", tabSelf: "My space", tabFriend: "Conversation", msgPlaceholder: "Write a message…",
   msgEmptySelf: "A private space. Nothing you write here is sent to anyone.",
   msgEmptyFriend: "Start the conversation with a first message.",

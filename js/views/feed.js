@@ -30,7 +30,7 @@ function storiesStrip() {
       </span></span>
       <span class="story-name">${esc(s.author)}</span>
     </button>`).join("");
-  return `<div class="story-strip-label">${esc(t("feedStories"))}</div><div class="stories">${mine}${items}</div>`;
+  return `<div class="stories">${mine}${items}</div>`;
 }
 
 /* ---------- composer ---------- */
@@ -42,31 +42,20 @@ function composer() {
         <button class="media-remove" type="button" id="removeMedia" aria-label="${esc(t("removeMedia"))}">${icon("x", "ic-sm")}</button></div>`
     : "";
   const options = AUDIENCES.map((a) => `<option value="${a}">${esc(t(AUD_KEY[a]))}</option>`).join("");
-  return `<div class="card composer">
-    <div class="composer-top">
-      <div class="avatar avatar-sm" style="background:${gradientFor(state.user.name)}">${esc(initials(state.user.name))}</div>
-      <textarea id="composerInput" rows="2" maxlength="900" placeholder="${esc(t("composerPlaceholder"))}">${esc(draft)}</textarea>
-    </div>
-    ${media}
-    <p class="tiny" style="margin-top:8px;display:flex;gap:7px;align-items:flex-start;">
-      ${icon("lock", "ic-sm")}<span>${esc(t("mediaLocalNote"))}</span>
-    </p>
-    <div class="notice" style="margin-top:10px;">
-      <strong>${esc(t("noticeTitle"))}</strong> <span>${esc(t("noticeBody"))}</span>
-    </div>
-    <div class="audience-row">
-      <span class="field-label">${esc(t("audienceLabel"))}</span>
-      <select class="select" id="audienceSelect" aria-label="${esc(t("audienceLabel"))}">${options}</select>
-    </div>
-    <div class="composer-actions">
-      <button class="attach-btn" id="pickImage" type="button">${icon("image", "ic-sm")}<span>${esc(t("addPhoto"))}</span></button>
-      <button class="attach-btn" id="pickCamera" type="button">${icon("camera", "ic-sm")}<span>${esc(t("takePhoto"))}</span></button>
-      <span class="grow"></span>
-      <button class="btn btn-primary btn-sm" id="publishBtn" type="button">${esc(t("publish"))}</button>
-    </div>
-    <input type="file" id="fileInput" accept="image/*,video/*" hidden />
-    <input type="file" id="cameraInput" accept="image/*" capture="user" hidden />
-  </div>`;
+  return `<div class="ig-composer">
+    <div class="avatar avatar-sm" style="background:${gradientFor(state.user.name)}">${esc(initials(state.user.name))}</div>
+    <textarea id="composerInput" rows="1" maxlength="900" placeholder="${esc(t("composerPlaceholder"))}">${esc(draft)}</textarea>
+    <button class="icon-btn" id="pickImage" type="button" aria-label="${esc(t("addPhoto"))}">${icon("image", "ic-sm")}</button>
+    <button class="btn btn-primary btn-sm" id="publishBtn" type="button">${esc(t("publish"))}</button>
+  </div>
+  ${media}
+  <div class="ig-composer-extra">
+    <select class="select select-sm" id="audienceSelect" aria-label="${esc(t("audienceLabel"))}">${options}</select>
+    <button class="attach-btn" id="pickCamera" type="button">${icon("camera", "ic-sm")}<span>${esc(t("takePhoto"))}</span></button>
+    <span class="tiny grow">${esc(t("mediaLocalNote"))}</span>
+  </div>
+  <input type="file" id="fileInput" accept="image/*,video/*" hidden />
+  <input type="file" id="cameraInput" accept="image/*" capture="user" hidden />`;
 }
 
 /* ---------- posts ---------- */
@@ -84,31 +73,39 @@ function postCard(post) {
       <div class="comment-bubble"><strong>${esc(c.author)}</strong><span dir="auto">${esc(c.text)}</span></div>
     </div>`).join("");
   const mine = post.author === state.user.name;
-  return `<article class="card post" data-post="${esc(post.id)}">
+  const shown = post.comments.slice(0, 2);
+  const hiddenCount = post.comments.length - shown.length;
+  return `<article class="ig-post" data-post="${esc(post.id)}">
     <div class="post-head">
-      <span class="avatar" style="background:${gradientFor(post.author)}">${esc(initials(post.author))}</span>
+      <span class="story-ring is-small"><span class="story-inner"><span class="avatar" style="background:${gradientFor(post.author)}">${esc(initials(post.author))}</span></span></span>
       <div class="grow">
         <div class="post-author">${esc(post.author)}${mine ? ` <span class="pill pill-brand">${esc(t("youLabel"))}</span>` : ""}</div>
         <div class="post-meta"><span>${esc(fmtTime(post.at))}</span><span>·</span>${audPill}</div>
       </div>
       ${mine ? `<button class="icon-btn" data-act="delete" aria-label="${esc(t("deletePost"))}">${icon("trash", "ic-sm")}</button>` : ""}
     </div>
-    ${post.text ? `<p class="post-text" dir="${dirOf(post.lang)}">${esc(post.text)}</p>` : ""}
     ${media}
     <div class="post-actions">
       <button class="act like ${post.liked ? "is-on" : ""}" data-act="like" aria-pressed="${post.liked}" aria-label="${esc(t("like"))}">
-        ${icon("heart")}<span>${post.likes}</span>
+        ${icon("heart")}
       </button>
-      <button class="act" data-act="comment" aria-label="${esc(t("comment"))}">${icon("comment")}<span>${post.comments.length}</span></button>
-      <button class="act ${post.reposted ? "is-on" : ""}" data-act="repost" aria-pressed="${post.reposted}" aria-label="${esc(t("repost"))}">${icon("repeat")}</button>
-      <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
+      <button class="act" data-act="comment" aria-label="${esc(t("comment"))}">${icon("comment")}</button>
       <button class="act act-menu" data-act="share" aria-label="${esc(t("share"))}">${icon("share")}</button>
+      <span class="grow"></span>
+      <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
     </div>
-    <div class="comments" ${post.comments.length ? "" : "hidden"}>
-      ${comments}
+    ${post.likes ? `<div class="post-likes">${esc(String(post.likes))} ${esc(t("like"))}</div>` : ""}
+    ${post.text ? `<p class="post-caption"><strong>${esc(post.author)}</strong> <span dir="${dirOf(post.lang)}">${esc(post.text)}</span></p>` : ""}
+    ${hiddenCount > 0 ? `<button class="post-more" type="button" data-act="comment">${esc(t("viewAllComments"))} (${post.comments.length})</button>` : ""}
+    <div class="comments">
+      ${shown.map((c) => `
+        <div class="comment">
+          <span class="avatar avatar-sm" style="background:${gradientFor(c.author)};--sz:24px;font-size:10px;">${esc(initials(c.author))}</span>
+          <div class="comment-bubble"><strong>${esc(c.author)}</strong><span dir="auto">${esc(c.text)}</span></div>
+        </div>`).join("")}
       <form class="comment-form" data-comment-form>
-        <input class="input" type="text" maxlength="240" placeholder="${esc(t("addComment"))}" aria-label="${esc(t("addComment"))}" />
-        <button class="btn btn-sm btn-primary" type="submit">${esc(t("send"))}</button>
+        <input class="input input-sm" type="text" maxlength="240" placeholder="${esc(t("addComment"))}" aria-label="${esc(t("addComment"))}" />
+        <button class="btn btn-sm btn-ghost" type="submit">${esc(t("send"))}</button>
       </form>
     </div>
   </article>`;
@@ -119,7 +116,9 @@ export function html() {
   const list = posts.length
     ? posts.map(postCard).join("")
     : `<div class="empty">${icon("spark")}<p>${esc(t("feedEmpty"))}</p></div>`;
-  return `<div class="section-head"><h2>${esc(t("navHome"))}</h2></div>
+  return `<div class="ig-topbar">
+      <span class="ig-brand">${esc(t("brandName"))}</span>
+    </div>
     ${storiesStrip()}
     ${composer()}
     <div id="posts">${list}</div>`;
