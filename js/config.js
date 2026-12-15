@@ -13,7 +13,7 @@ export const CONFIG = {
   notifyEndpoint: "https://uguqrafpgbnccctcjoco.supabase.co/functions/v1/notify-report",
   mediaBucket: "media",     // private bucket, signed URLs only
   signedUrlTtlSeconds: 60,
-  maxUploadBytes: 4 * 1024 * 1024
+  maxUploadBytes: 2 * 1024 * 1024
 };
 
 export function backendReady() {

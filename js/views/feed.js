@@ -125,19 +125,38 @@ export function html() {
 }
 
 /* ---------- media ---------- */
+/* Downscale to at most 1080px on the long edge and encode as WebP, stepping the
+ * quality down until the result is under the target size. This is what keeps the
+ * storage bucket usable: a 4 MB phone photo becomes roughly 150-250 KB. */
+const IMAGE_MAX_EDGE = 1080;
+const IMAGE_TARGET_BYTES = 260 * 1024;
+
+function encodeCanvas(canvas, quality) {
+  const webp = canvas.toDataURL("image/webp", quality);
+  if (webp.startsWith("data:image/webp")) return webp;
+  return canvas.toDataURL("image/jpeg", quality);   // older engines without WebP
+}
+
 function compressImage(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const max = 1000;
-        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const scale = Math.min(1, IMAGE_MAX_EDGE / Math.max(img.width, img.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(img.width * scale);
         canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        try { resolve(canvas.toDataURL("image/jpeg", 0.82)); } catch (e) { resolve(reader.result); }
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        let out = null;
+        for (const quality of [0.72, 0.6, 0.5, 0.42]) {
+          try { out = encodeCanvas(canvas, quality); } catch (e) { out = null; }
+          if (!out) break;
+          if (out.length * 0.75 <= IMAGE_TARGET_BYTES) break;
+        }
+        resolve(out || reader.result);
       };
       img.onerror = () => resolve(reader.result);
       img.src = reader.result;
