@@ -81,6 +81,10 @@ function applyTheme() {
   document.documentElement.setAttribute("data-theme", resolved);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", resolved === "dark" ? "#12100F" : "#FAF7F5");
+  const barColor = resolved === "dark" ? "#12100F" : "#FAF7F5";
+  if (window.WaslaShell && window.WaslaShell.setStatusBarBackground) {
+    try { window.WaslaShell.setStatusBarBackground(barColor); } catch {}
+  }
   const use = document.querySelector("#themeIcon use");
   if (use) use.setAttribute("href", resolved === "dark" ? "#i-sun" : "#i-moon");
 }
