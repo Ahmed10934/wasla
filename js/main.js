@@ -6,6 +6,7 @@ import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen, es
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
+import * as updatesView from "./views/updates.js";
 import * as messagesView from "./views/messages.js";
 import * as assistantView from "./views/assistant.js";
 import * as profileView from "./views/profile.js";
@@ -16,6 +17,7 @@ const VIEWS = {
   auth: authView,
   pending: pendingView,
   home: feedView,
+  updates: updatesView,
   messages: messagesView,
   assistant: assistantView,
   profile: profileView,
@@ -65,7 +67,7 @@ const VIEWS = {
   }
 };
 
-const NAV_VIEWS = ["home", "messages", "assistant", "profile", "settings"];
+const NAV_VIEWS = ["home", "updates", "messages", "assistant", "profile", "settings"];
 let current = "auth";
 
 /* ---------- theme ---------- */
