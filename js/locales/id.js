@@ -114,7 +114,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   verifPhotoHint: "Diburamkan sebelum keluar dari perangkatmu, tidak pernah tampil di profil",
   verifPhotoDenied: "Kamera tidak diizinkan",
   verifPledge: "Saya berjanji tidak menyebarkan foto atau klip orang lain tanpa izin mereka, dan saya paham hanya moderator yang melihat foto yang diburamkan.",
-  verifStorageNote: "Klip dan foto disimpan di penyimpanan privat. Hanya moderator yang bisa melihatnya. Permintaan yang ditolak langsung dihapus, dan klip yang disetujui dihapus 7 hari setelah persetujuan.",
+  verifStorageNote: "Ini versi uji coba. Jangan kirim rekaman atau foto pribadi. Berkas uji coba disimpan secara privat untuk ditinjau moderator. Penghapusan otomatis belum diaktifkan.",
   verifSubmit: "Kirim untuk ditinjau",
   verifSending: "Mengirim…",
   verifSent: "Permintaanmu sudah sampai ke moderator",

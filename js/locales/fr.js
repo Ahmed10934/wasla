@@ -114,7 +114,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   verifPhotoHint: "Floutée avant de quitter ton appareil, jamais visible sur ton profil",
   verifPhotoDenied: "Caméra non autorisée",
   verifPledge: "Je promets de ne pas partager les photos ou les enregistrements d'autres personnes sans leur accord, et je comprends que seule la modératrice voit la photo floutée.",
-  verifStorageNote: "L'enregistrement et la photo sont gardés dans un espace privé. Seules les modératrices peuvent les lire. Une demande refusée est supprimée tout de suite, et un enregistrement validé est supprimé 7 jours après la validation.",
+  verifStorageNote: "C’est une version de test. N’envoie pas d’enregistrement ni de photo personnelle. Les fichiers de test restent privés pour la modération. La suppression automatique n’est pas encore activée.",
   verifSubmit: "Envoyer pour vérification",
   verifSending: "Envoi…",
   verifSent: "Ta demande est arrivée à la modératrice",

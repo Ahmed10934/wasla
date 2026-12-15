@@ -114,7 +114,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   verifPhotoHint: "Se desenfoca antes de salir de tu dispositivo y nunca aparece en tu perfil",
   verifPhotoDenied: "Cámara no permitida",
   verifPledge: "Prometo no compartir fotos ni grabaciones de otras personas sin su permiso, y entiendo que solo la moderadora ve la foto desenfocada.",
-  verifStorageNote: "La grabación y la foto se guardan en un almacenamiento privado. Solo las moderadoras pueden verlas. Una solicitud rechazada se borra al momento, y una grabación aprobada se borra 7 días después de la aprobación.",
+  verifStorageNote: "Esta es una prueba. No envíes grabaciones ni fotos personales. Los archivos de prueba se guardan en privado para la moderación. El borrado automático aún no está configurado.",
   verifSubmit: "Enviar para revisión",
   verifSending: "Enviando…",
   verifSent: "Tu solicitud llegó a la moderadora",

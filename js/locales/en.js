@@ -114,7 +114,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   verifPhotoHint: "Blurred before it leaves your device, never shown on your profile",
   verifPhotoDenied: "Camera not allowed",
   verifPledge: "I promise not to share anyone else's photos or clips without their consent, and I understand a moderator alone reviews the blurred photo.",
-  verifStorageNote: "The clip and photo are kept in private storage. Only moderators can read them. A declined request is deleted right away, and an approved clip is deleted 7 days after approval.",
+  verifStorageNote: "This is a test. Do not send personal recordings or photos. Test files are stored privately for moderator review. Automatic deletion has not been set up yet.",
   verifSubmit: "Send for review",
   verifSending: "Sending…",
   verifSent: "Your request reached a moderator",

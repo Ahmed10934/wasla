@@ -77,7 +77,7 @@ function renderChrome() {
   });
 
   const adminBtn = document.getElementById("adminBtn");
-  if (adminBtn) adminBtn.hidden = !signedIn;
+  if (adminBtn) adminBtn.hidden = !(signedIn && state.user.moderator);
 }
 
 /* ---------- render ---------- */
@@ -160,6 +160,7 @@ async function syncSession() {
 
 async function boot() {
   load();
+  state.user.moderator = false;
   if (!state.lang) {
     const nav = (navigator.language || "ar").slice(0, 2).toLowerCase();
     state.lang = LANGS.includes(nav) ? nav : "ar";

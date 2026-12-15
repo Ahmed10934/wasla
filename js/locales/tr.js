@@ -114,7 +114,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   verifPhotoHint: "Cihazından çıkmadan önce bulanıklaştırılır, profilinde hiç görünmez",
   verifPhotoDenied: "Kameraya izin verilmedi",
   verifPledge: "Başkalarının fotoğraflarını veya kayıtlarını izinleri olmadan paylaşmayacağıma söz veriyorum; bulanık fotoğrafı yalnızca moderatörün gördüğünü anlıyorum.",
-  verifStorageNote: "Kayıt ve fotoğraf özel depoda tutulur. Yalnızca moderatörler okuyabilir. Reddedilen istek hemen silinir, onaylanan kayıt onaydan 7 gün sonra silinir.",
+  verifStorageNote: "Bu bir test sürümü. Kişisel kayıt veya fotoğraf gönderme. Test dosyaları moderatör incelemesi için gizli saklanır. Otomatik silme henüz etkin değil.",
   verifSubmit: "İncelemeye gönder",
   verifSending: "Gönderiliyor…",
   verifSent: "İsteğin moderatöre ulaştı",
