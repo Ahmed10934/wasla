@@ -175,6 +175,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   adminPasswordSaved: "Contraseña de Wasla guardada.",
   adminPasswordFailed: "No se pudo guardar. Vuelve a iniciar sesión con la cuenta de Google del proyecto.",
   adminPasswordResetHint: "Si olvidaste la contraseña de Wasla, entra con Google y selecciona Cambiar contraseña de moderación.",
+  moderatorAccountNotice: "Las moderadoras pueden revisar los datos de tu cuenta y tu solicitud de verificación. No pueden abrir tus mensajes desde el panel de moderación.",
 } };
 
 export default LOCALE_ES;

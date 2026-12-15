@@ -77,6 +77,7 @@ export function html() {
         <button class="btn btn-primary btn-block" id="submitAuth" type="button">${esc(t("submit"))}</button>
         `}
         <p class="tiny" id="authNote">${esc(backendOn() ? t("backendNote") : t("demoNote"))}</p>
+        ${backendOn() ? `<p class="tiny">${esc(t("moderatorAccountNotice"))}</p>` : ""}
         <p class="tiny"><a href="./privacy.html" target="_blank" rel="noopener">${esc(t("privacyLink"))}</a> · <a href="./terms.html" target="_blank" rel="noopener">${esc(t("termsLink"))}</a></p>
       </div>
     </div>

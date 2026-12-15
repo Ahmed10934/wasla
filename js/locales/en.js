@@ -178,6 +178,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   adminPasswordSaved: "Wasla password saved.",
   adminPasswordFailed: "Could not save the password. Try signing in with the project Google account again.",
   adminPasswordResetHint: "Forgot the Wasla password? Continue with the project Google account, then choose Change moderator password.",
+  moderatorAccountNotice: "Moderators may review your account details and verification submission. They cannot open your messages in the moderator panel.",
 } };
 
 export default LOCALE_EN;

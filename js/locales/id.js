@@ -175,6 +175,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   adminPasswordSaved: "Kata sandi Wasla disimpan.",
   adminPasswordFailed: "Tidak bisa menyimpan. Coba masuk lagi dengan akun Google proyek.",
   adminPasswordResetHint: "Lupa kata sandi Wasla? Masuk dengan akun Google proyek, lalu pilih Ubah kata sandi moderator.",
+  moderatorAccountNotice: "Moderator dapat meninjau informasi akun dan permintaan verifikasi. Panel moderator tidak dapat membuka pesanmu.",
 } };
 
 export default LOCALE_ID;

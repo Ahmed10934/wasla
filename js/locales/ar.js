@@ -178,6 +178,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   adminPasswordSaved: "كلمة سر «وصلة» اتحفظت.",
   adminPasswordFailed: "مقدرناش نحفظ كلمة السر. جرّب تدخل بحساب جوجل بتاع المشروع تاني.",
   adminPasswordResetHint: "نسيت كلمة سر «وصلة»؟ ادخل بحساب جوجل بتاع المشروع، وبعدها اختار «تغيير كلمة سر الإشراف».",
+  moderatorAccountNotice: "المشرفات يقدروا يراجعوا معلومات حسابك وطلب التحقق. لوحة الإشراف مش بتسمح لهم يفتحوا رسائلك.",
 } };
 
 export default LOCALE_AR;

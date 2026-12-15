@@ -175,6 +175,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   adminPasswordSaved: "Wasla parolası kaydedildi.",
   adminPasswordFailed: "Parola kaydedilemedi. Projenin Google hesabıyla tekrar giriş yap.",
   adminPasswordResetHint: "Wasla parolanı unuttuysan projenin Google hesabıyla giriş yapıp moderatör parolasını değiştir.",
+  moderatorAccountNotice: "Moderatörler hesap bilgilerini ve doğrulama başvurunu inceleyebilir. Moderatör panelinden mesajlarını açamazlar.",
 } };
 
 export default LOCALE_TR;

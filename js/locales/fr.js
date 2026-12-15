@@ -175,6 +175,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   adminPasswordSaved: "Mot de passe Wasla enregistré.",
   adminPasswordFailed: "Enregistrement impossible. Reconnecte-toi avec le compte Google du projet.",
   adminPasswordResetHint: "Mot de passe Wasla oublié ? Connecte-toi avec le compte Google du projet, puis change le mot de passe de modération.",
+  moderatorAccountNotice: "Les modératrices peuvent examiner les informations de ton compte et ta demande de vérification. Le panneau de modération ne donne pas accès à tes messages.",
 } };
 
 export default LOCALE_FR;

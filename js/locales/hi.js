@@ -175,6 +175,7 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   adminPasswordSaved: "Wasla का पासवर्ड सहेजा गया।",
   adminPasswordFailed: "पासवर्ड नहीं सहेजा गया। प्रोजेक्ट के Google खाते से दोबारा साइन इन करें।",
   adminPasswordResetHint: "Wasla का पासवर्ड भूल गए? प्रोजेक्ट के Google खाते से साइन इन करके मॉडरेटर का पासवर्ड बदलें।",
+  moderatorAccountNotice: "मॉडरेटर आपके खाते की जानकारी और सत्यापन का अनुरोध देख सकती हैं। वे मॉडरेटर पैनल से आपके संदेश नहीं खोल सकतीं।",
 } };
 
 export default LOCALE_HI;
