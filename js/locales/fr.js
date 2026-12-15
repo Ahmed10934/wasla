@@ -164,6 +164,17 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   verifCameraStarting: "Attends que l’aperçu apparaisse.",
   adminSignInTitle: "Connexion à la modération",
   adminSignInNote: "Utilise le compte Google autorisé à modérer.",
+  adminPassword: "Mot de passe",
+  adminPasswordLogin: "Se connecter avec un identifiant et un mot de passe",
+  adminLoginFailed: "Connexion impossible. Vérifie tes identifiants ou réessaie plus tard.",
+  adminPasswordChange: "Changer le mot de passe de modération",
+  adminPasswordHelp: "Ceci change le mot de passe de Wasla, pas celui de Google. Utilise 18 à 72 caractères.",
+  adminNewPassword: "Nouveau mot de passe",
+  adminConfirmPassword: "Confirme le nouveau mot de passe",
+  adminPasswordMismatch: "Les mots de passe ne correspondent pas.",
+  adminPasswordSaved: "Mot de passe Wasla enregistré.",
+  adminPasswordFailed: "Enregistrement impossible. Reconnecte-toi avec le compte Google du projet.",
+  adminPasswordResetHint: "Mot de passe Wasla oublié ? Connecte-toi avec le compte Google du projet, puis change le mot de passe de modération.",
 } };
 
 export default LOCALE_FR;

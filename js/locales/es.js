@@ -164,6 +164,17 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   verifCameraStarting: "Espera a que aparezca la vista previa.",
   adminSignInTitle: "Acceso de moderación",
   adminSignInNote: "Usa la cuenta de Google con permisos de moderación.",
+  adminPassword: "Contraseña",
+  adminPasswordLogin: "Iniciar sesión con usuario y contraseña",
+  adminLoginFailed: "No se pudo iniciar sesión. Revisa tus datos o inténtalo más tarde.",
+  adminPasswordChange: "Cambiar contraseña de moderación",
+  adminPasswordHelp: "Esto cambia la contraseña de Wasla, no la de Google. Usa de 18 a 72 caracteres.",
+  adminNewPassword: "Nueva contraseña",
+  adminConfirmPassword: "Repite la nueva contraseña",
+  adminPasswordMismatch: "Las contraseñas no coinciden.",
+  adminPasswordSaved: "Contraseña de Wasla guardada.",
+  adminPasswordFailed: "No se pudo guardar. Vuelve a iniciar sesión con la cuenta de Google del proyecto.",
+  adminPasswordResetHint: "Si olvidaste la contraseña de Wasla, entra con Google y selecciona Cambiar contraseña de moderación.",
 } };
 
 export default LOCALE_ES;

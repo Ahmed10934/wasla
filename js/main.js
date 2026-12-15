@@ -1,7 +1,7 @@
 /* Boot: theme, language, routing, app chrome. */
 import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js";
 import { state, load, save } from "./store.js";
-import { backendOn, currentSession, myProfile, whoami, myVerification, signInWithGoogle } from "./backend.js";
+import { backendOn, currentSession, myProfile, whoami, myVerification, signInWithGoogle, signInWithAdminPassword } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen, esc, toast } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
@@ -26,9 +26,35 @@ const VIEWS = {
       <h2>${esc(t('adminSignInTitle'))}</h2>
       <p class="hint" style="margin:8px 0 14px;">${esc(t('adminSignInNote'))}</p>
       <button class="btn btn-primary" type="button" id="adminGoogle">${esc(t('googleBtn'))}</button>
-      <button class="btn btn-outline" type="button" id="adminBack">${esc(t('back'))}</button>
+      <hr class="hr" />
+      <form id="adminPasswordLogin" class="stack">
+        <label for="adminUsername">${esc(t('handleLabel'))}</label>
+        <input class="input" id="adminUsername" type="text" autocomplete="username" required maxlength="40" />
+        <label for="adminPassword">${esc(t('adminPassword'))}</label>
+        <input class="input" id="adminPassword" type="password" autocomplete="current-password" required maxlength="72" />
+        <div id="adminLoginStatus" class="hint" role="status"></div>
+        <button class="btn btn-primary" type="submit">${esc(t('adminPasswordLogin'))}</button>
+      </form>
+      <p class="hint" style="margin-top:12px;">${esc(t('adminPasswordResetHint'))}</p>
+      <button class="btn btn-outline" type="button" style="margin-top:12px;" id="adminBack">${esc(t('back'))}</button>
     </div>`,
     bind(root) {
+      root.querySelector('#adminPasswordLogin')?.addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget, button = form.querySelector('button[type=submit]');
+        const input = form.querySelector('#adminPassword'), status = form.querySelector('#adminLoginStatus');
+        if (button.disabled) return;
+        button.disabled = true; status.textContent = '';
+        try {
+          if (await signInWithAdminPassword(form.querySelector('#adminUsername').value, input.value)) {
+            input.value = '';
+            try { sessionStorage.setItem('wasla-admin-entry', '1'); } catch {}
+            location.reload(); return;
+          }
+          status.textContent = t('adminLoginFailed');
+        } catch { status.textContent = t('adminLoginFailed'); }
+        finally { input.value = ''; button.disabled = false; }
+      });
       root.querySelector('#adminBack')?.addEventListener('click', () => navigate(state.user.name ? 'home' : 'auth'));
       root.querySelector('#adminGoogle')?.addEventListener('click', async () => {
         try { sessionStorage.setItem('wasla-admin-entry', '1'); } catch {}

@@ -164,6 +164,17 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   verifCameraStarting: "Tunggu pratinjau kamera, lalu coba lagi.",
   adminSignInTitle: "Masuk sebagai moderator",
   adminSignInNote: "Gunakan akun Google yang diberi akses moderator.",
+  adminPassword: "Kata sandi",
+  adminPasswordLogin: "Masuk dengan nama pengguna dan kata sandi",
+  adminLoginFailed: "Gagal masuk. Periksa data atau coba lagi nanti.",
+  adminPasswordChange: "Ubah kata sandi moderator",
+  adminPasswordHelp: "Ini kata sandi Wasla, bukan kata sandi Google. Gunakan 18–72 karakter.",
+  adminNewPassword: "Kata sandi baru",
+  adminConfirmPassword: "Ulangi kata sandi baru",
+  adminPasswordMismatch: "Kata sandi tidak sama.",
+  adminPasswordSaved: "Kata sandi Wasla disimpan.",
+  adminPasswordFailed: "Tidak bisa menyimpan. Coba masuk lagi dengan akun Google proyek.",
+  adminPasswordResetHint: "Lupa kata sandi Wasla? Masuk dengan akun Google proyek, lalu pilih Ubah kata sandi moderator.",
 } };
 
 export default LOCALE_ID;

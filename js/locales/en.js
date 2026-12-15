@@ -167,6 +167,17 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   verifCameraStarting: "Wait for the camera preview, then try again.",
   adminSignInTitle: "Moderator sign-in",
   adminSignInNote: "Use the Google account that was given moderator access.",
+  adminPassword: "Password",
+  adminPasswordLogin: "Sign in with username and password",
+  adminLoginFailed: "Sign-in failed. Check your details or try again later.",
+  adminPasswordChange: "Change moderator password",
+  adminPasswordHelp: "This sets a Wasla password for the project account. It does not change your Google password. Use 18 to 72 characters.",
+  adminNewPassword: "New password",
+  adminConfirmPassword: "Repeat new password",
+  adminPasswordMismatch: "The passwords don’t match.",
+  adminPasswordSaved: "Wasla password saved.",
+  adminPasswordFailed: "Could not save the password. Try signing in with the project Google account again.",
+  adminPasswordResetHint: "Forgot the Wasla password? Continue with the project Google account, then choose Change moderator password.",
 } };
 
 export default LOCALE_EN;

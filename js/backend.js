@@ -107,3 +107,32 @@ export async function signOutEverywhere() {
   const sb = await client();
   if (sb) await sb.auth.signOut();
 }
+
+// Alias only. Supabase stores the password hash and applies its auth rate limits.
+// Both login paths resolve to the same project account and UID.
+const PROJECT_ADMIN_EMAIL = "shadow.writer200@gmail.com";
+export async function signInWithAdminPassword(username, password) {
+  if (username.trim().toLowerCase() !== "mrwan" || !password) return false;
+  const sb = await client();
+  if (!sb) return false;
+  const { data, error } = await sb.auth.signInWithPassword({ email: PROJECT_ADMIN_EMAIL, password });
+  if (error || !data?.session) return false;
+  if (!(await whoami())?.moderator) { await sb.auth.signOut({ scope: "local" }); return false; }
+  return true;
+}
+export async function changeProjectAdminPassword(password) {
+  if (password.length < 18 || new TextEncoder().encode(password).byteLength > 72) return false;
+  const sb = await client();
+  if (!sb) return false;
+  const { data } = await sb.auth.getUser();
+  if (data?.user?.email?.toLowerCase() !== PROJECT_ADMIN_EMAIL || !(await whoami())?.moderator) return false;
+  const { error } = await sb.auth.updateUser({ password });
+  return !error;
+}
+
+export async function signOutCurrent() {
+  const sb = await client();
+  if (!sb) return false;
+  const {error} = await sb.auth.signOut({scope:'local'});
+  return !error;
+}

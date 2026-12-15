@@ -164,6 +164,17 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   verifCameraStarting: "कैमरा प्रीव्यू आने दें और फिर कोशिश करें।",
   adminSignInTitle: "मॉडरेटर साइन-इन",
   adminSignInNote: "मॉडरेटर की अनुमति वाला Google खाता इस्तेमाल करें।",
+  adminPassword: "पासवर्ड",
+  adminPasswordLogin: "यूज़रनेम और पासवर्ड से साइन इन करें",
+  adminLoginFailed: "साइन इन नहीं हुआ। जानकारी जाँचें या बाद में कोशिश करें।",
+  adminPasswordChange: "मॉडरेटर का पासवर्ड बदलें",
+  adminPasswordHelp: "यह सिर्फ़ Wasla का पासवर्ड है, Google का नहीं। 18 से 72 अक्षर इस्तेमाल करें।",
+  adminNewPassword: "नया पासवर्ड",
+  adminConfirmPassword: "नया पासवर्ड दोबारा लिखें",
+  adminPasswordMismatch: "पासवर्ड मेल नहीं खाते।",
+  adminPasswordSaved: "Wasla का पासवर्ड सहेजा गया।",
+  adminPasswordFailed: "पासवर्ड नहीं सहेजा गया। प्रोजेक्ट के Google खाते से दोबारा साइन इन करें।",
+  adminPasswordResetHint: "Wasla का पासवर्ड भूल गए? प्रोजेक्ट के Google खाते से साइन इन करके मॉडरेटर का पासवर्ड बदलें।",
 } };
 
 export default LOCALE_HI;

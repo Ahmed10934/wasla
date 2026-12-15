@@ -3,6 +3,7 @@ import { t, LANGS, langName } from "../i18n.js";
 import { esc, icon, toast, openSheet, refresh, go } from "../ui.js";
 import { state, reset, signOut } from "../store.js";
 import { APP_VERSION } from "../config.js";
+import { signOutCurrent, backendOn } from "../backend.js";
 import * as feedback from "../feedback.js";
 
 export function html() {
@@ -85,7 +86,7 @@ export function bind(root) {
       html: `<p class="muted">${esc(t("logoutConfirm"))}</p>`,
       actions: [
         { label: t("cancel"), cls: "btn-outline" },
-        { label: t("logout"), cls: "btn-primary", onClick: () => { signOut(); go("auth"); } }
+        { label: t("logout"), cls: "btn-primary", onClick: async () => { if (!backendOn() || await signOutCurrent()) { signOut(); go("auth"); } else toast(t("adminLoginFailed")); } }
       ]
     });
   });

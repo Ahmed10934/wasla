@@ -164,6 +164,17 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   verifCameraStarting: "Kamera önizlemesi açılana kadar bekle.",
   adminSignInTitle: "Moderatör girişi",
   adminSignInNote: "Moderatör yetkisi verilen Google hesabını kullan.",
+  adminPassword: "Parola",
+  adminPasswordLogin: "Kullanıcı adı ve parolayla giriş yap",
+  adminLoginFailed: "Giriş başarısız. Bilgilerini kontrol et veya daha sonra yeniden dene.",
+  adminPasswordChange: "Moderatör parolasını değiştir",
+  adminPasswordHelp: "Bu işlem Google parolanı değil, Wasla parolanı değiştirir. 18–72 karakter kullan.",
+  adminNewPassword: "Yeni parola",
+  adminConfirmPassword: "Yeni parolayı tekrarla",
+  adminPasswordMismatch: "Parolalar eşleşmiyor.",
+  adminPasswordSaved: "Wasla parolası kaydedildi.",
+  adminPasswordFailed: "Parola kaydedilemedi. Projenin Google hesabıyla tekrar giriş yap.",
+  adminPasswordResetHint: "Wasla parolanı unuttuysan projenin Google hesabıyla giriş yapıp moderatör parolasını değiştir.",
 } };
 
 export default LOCALE_TR;

@@ -167,6 +167,17 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   verifCameraStarting: "استني لحد ما معاينة الكاميرا تظهر وحاولي تاني.",
   adminSignInTitle: "دخول المشرفات",
   adminSignInNote: "ادخلي بحساب جوجل اللي معاه صلاحية الإشراف.",
+  adminPassword: "كلمة السر",
+  adminPasswordLogin: "الدخول باسم المستخدم وكلمة السر",
+  adminLoginFailed: "الدخول منجحش. راجع البيانات أو جرّب تاني بعد شوية.",
+  adminPasswordChange: "تغيير كلمة سر الإشراف",
+  adminPasswordHelp: "دي كلمة سر «وصلة» لحساب المشروع، مش كلمة سر جوجل. استخدم من ١٨ لـ٧٢ حرف أو رقم أو رمز.",
+  adminNewPassword: "كلمة السر الجديدة",
+  adminConfirmPassword: "اكتب كلمة السر الجديدة تاني",
+  adminPasswordMismatch: "كلمتي السر مش نفس بعض.",
+  adminPasswordSaved: "كلمة سر «وصلة» اتحفظت.",
+  adminPasswordFailed: "مقدرناش نحفظ كلمة السر. جرّب تدخل بحساب جوجل بتاع المشروع تاني.",
+  adminPasswordResetHint: "نسيت كلمة سر «وصلة»؟ ادخل بحساب جوجل بتاع المشروع، وبعدها اختار «تغيير كلمة سر الإشراف».",
 } };
 
 export default LOCALE_AR;

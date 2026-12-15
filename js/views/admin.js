@@ -10,7 +10,8 @@
 import { t } from "../i18n.js";
 import { esc, icon, initials, gradientFor, toast, refresh, go } from "../ui.js";
 import { state } from "../store.js";
-import { client } from "../backend.js";
+import { client, changeProjectAdminPassword } from "../backend.js";
+import { verificationPaths } from "../verification-paths.js";
 
 let tab = "queue";
 let queue = [];
@@ -51,6 +52,7 @@ function queueList() {
   if (loading && !loaded) return `<p class="muted">…</p>`;
   if (!queue.length) return `<div class="empty">${icon("shield")}<p>${esc(t("adminEmpty"))}</p></div>`;
   return queue.map((q) => {
+    const paths = verificationPaths(q);
     const name = (q.profiles && q.profiles.display_name) || "—";
     return `<div class="req" data-req="${esc(q.id)}">
       <div class="avatar avatar-sm" style="background:${gradientFor(name)}">${esc(initials(name))}</div>
@@ -62,11 +64,11 @@ function queueList() {
           ${q.photo_path ? `<span class="voice-chip">${icon("image", "ic-sm")}${esc(t("adminPhoto"))}</span>` : ""}
           ${q.pledge ? `<span class="voice-chip">${icon("check", "ic-sm")}${esc(t("adminPledge"))}</span>` : ""}
         </div>
-        ${q.audio_path ? `<div style="margin-top:8px;">
+        ${paths ? `<div style="margin-top:8px;">
           <div class="tiny">${esc(t("adminAudio"))}</div>
           <audio controls preload="none" data-audio="${esc(q.audio_path)}" style="width:100%;max-width:320px;margin-top:4px;"></audio>
         </div>` : ""}
-        ${q.photo_path ? `<button class="btn btn-sm btn-outline" data-photo="${esc(q.photo_path)}" type="button" style="margin-top:8px;">${icon("image", "ic-sm")}${esc(t("adminPhotoOpen"))}</button>` : ""}
+        ${paths?.[1] ? `<button class="btn btn-sm btn-outline" data-photo="${esc(q.photo_path)}" type="button" style="margin-top:8px;">${icon("image", "ic-sm")}${esc(t("adminPhotoOpen"))}</button>` : ""}
       </div>
       <div class="req-actions">
         <button class="btn btn-sm btn-primary" data-approve="${esc(q.id)}" type="button">${esc(t("approve"))}</button>
@@ -105,10 +107,34 @@ export function html() {
     <div class="card card-pad" style="margin-top:12px;">
       ${tab === "queue" ? queueList() : reportList()}
     </div>
-    <p class="tiny" style="margin-top:12px;">${esc(t("adminNote"))}</p>`;
+    <details class="card card-pad" style="margin-top:12px;">
+      <summary>${esc(t('adminPasswordChange'))}</summary>
+      <p class="hint" style="margin:8px 0;">${esc(t('adminPasswordHelp'))}</p>
+      <form id="adminPasswordChange" class="stack">
+        <label for="newAdminPassword">${esc(t('adminNewPassword'))}</label>
+        <input class="input" id="newAdminPassword" type="password" autocomplete="new-password" required minlength="18" maxlength="72" />
+        <label for="confirmAdminPassword">${esc(t('adminConfirmPassword'))}</label>
+        <input class="input" id="confirmAdminPassword" type="password" autocomplete="new-password" required minlength="18" maxlength="72" />
+        <div class="hint" role="status" id="adminPasswordStatus"></div>
+        <button type="submit" class="btn btn-primary">${esc(t('save'))}</button>
+      </form>
+    </details>`;
 }
 
 export function bind(root) {
+  root.querySelector('#adminPasswordChange')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget, button = form.querySelector('button[type=submit]');
+    const input = form.querySelector('#newAdminPassword'), confirmation = form.querySelector('#confirmAdminPassword');
+    const status = form.querySelector('#adminPasswordStatus');
+    if (button.disabled) return;
+    if (input.value !== confirmation.value) { status.textContent = t('adminPasswordMismatch'); return; }
+    button.disabled = true;
+    try {
+      status.textContent = t(await changeProjectAdminPassword(input.value) ? 'adminPasswordSaved' : 'adminPasswordFailed');
+    } catch { status.textContent = t('adminPasswordFailed'); }
+    finally { input.value = confirmation.value = ''; button.disabled = false; }
+  });
   const r = root.querySelector("#adminRefresh");
   if (r) r.addEventListener("click", () => { loaded = false; load(); });
   root.querySelectorAll("[data-admin-tab]").forEach((b) => b.addEventListener("click", () => {
@@ -126,7 +152,8 @@ export function bind(root) {
        there. An approved clip keeps its 7-day clock and is swept later. */
     if (!approve) {
       const req = queue.find((x) => x.id === id);
-      const paths = req ? [req.audio_path, req.photo_path].filter(Boolean) : [];
+      const paths = verificationPaths(req);
+      if (!paths) { toast(t("adminAudioFailed")); return; }
       if (paths.length) {
         const del = await sb.storage.from("verification").remove(paths);
         if (del.error) { toast(del.error.message); return; }
