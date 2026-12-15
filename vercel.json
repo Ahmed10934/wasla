@@ -35,5 +35,11 @@
     }
   ],
   "buildCommand": "node tools/stage-web.mjs",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/keepalive",
+      "schedule": "17 6 * * *"
+    }
+  ]
 }
