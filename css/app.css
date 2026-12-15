@@ -432,3 +432,36 @@ img, video, canvas, svg { max-width: 100%; }
   .auth > .hero { z-index: 0; box-shadow: var(--shadow-1); }
   .auth > .auth-card { z-index: 1; }
 }
+
+/* ---------- direct messages ---------- */
+.thread-list { display: flex; flex-direction: column; padding: 4px 8px; }
+.thread-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px;
+  padding: 10px 6px; border: 0; border-bottom: 1px solid var(--line);
+  background: none; color: inherit; text-align: start; cursor: pointer; font: inherit;
+}
+.thread-row:last-child { border-bottom: 0; }
+.thread-row:active { background: var(--surface-2); }
+.thread-row .avatar { --sz: 44px; flex: 0 0 auto; }
+.thread-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.thread-name { font-weight: 600; font-size: 14.5px; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.thread-name .thread-handle { font-weight: 400; }
+.thread-handle { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-preview { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-time { color: var(--muted); font-size: 11px; flex: 0 0 auto; align-self: flex-start; margin-top: 3px; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 8px 4px 12px; border-bottom: 1px solid var(--line); margin-bottom: 2px; }
+.chat-head .avatar { --sz: 38px; flex: 0 0 auto; }
+.chat-name { font-weight: 600; font-size: 15px; }
+.thread { display: flex; flex-direction: column; gap: 8px; min-height: 46vh; max-height: 56vh; overflow-y: auto; padding: 14px 4px; }
+.bubble { max-width: 80%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg-form { position: sticky; bottom: 0; background: var(--surface); }
+html[dir="rtl"] #threadBack .ic, html[dir="rtl"] .ic-back { transform: scaleX(-1); }
+
+.chat-ret { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted);
+  background: var(--surface-2); border-radius: 10px; padding: 6px 10px; margin: 2px 0 4px; }
+.ret-list { display: flex; flex-direction: column; }
+.ret-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 48px; padding: 10px 8px; background: none; border: 0;
+  border-bottom: 1px solid var(--line); color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.ret-row:last-child { border-bottom: 0; }
+.ret-row[aria-pressed="true"] { color: var(--brand); font-weight: 600; }
