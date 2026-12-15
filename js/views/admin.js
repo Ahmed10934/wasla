@@ -119,6 +119,18 @@ export function bind(root) {
     const id = b.getAttribute(approve ? "data-approve" : "data-reject");
     const sb = await client();
     if (!sb) return;
+    /* A declined request is deleted immediately, and the database cannot remove
+       storage objects itself (Supabase blocks it), so the files go first: if the
+       delete fails we do not record a rejection whose files are still sitting
+       there. An approved clip keeps its 7-day clock and is swept later. */
+    if (!approve) {
+      const req = queue.find((x) => x.id === id);
+      const paths = req ? [req.audio_path, req.photo_path].filter(Boolean) : [];
+      if (paths.length) {
+        const del = await sb.storage.from("verification").remove(paths);
+        if (del.error) { toast(del.error.message); return; }
+      }
+    }
     const { error } = await sb.rpc("decide_verification", { request_id: id, approve });
     if (error) { toast(error.message); return; }
     toast(t(approve ? "adminApproved" : "adminRejected"));

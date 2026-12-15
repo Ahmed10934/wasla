@@ -18,18 +18,17 @@ alter table public.verification_requests
   add column if not exists expires_at timestamptz,
   add column if not exists deleted_at timestamptz;
 
--- 3. One place that removes the files -----------------------------------------
-create or replace function public.verification_drop_files(p_audio text, p_photo text)
-returns void
-language sql security definer set search_path = public
-as $$
-  delete from storage.objects
-   where bucket_id = 'verification'
-     and name = any (array_remove(array[p_audio, p_photo], null));
-$$;
-revoke all on function public.verification_drop_files(text, text) from public;
+-- 3. Who removes the files ----------------------------------------------------
+-- Supabase refuses direct DELETEs on storage.objects ("Direct deletion from
+-- storage tables is not allowed. Use the Storage API instead"), so no SQL
+-- function here may delete a file. Deletion happens through the Storage API:
+--   * the moderator's browser removes the files when a request is declined,
+--   * the member may remove her own files,
+--   * the scheduled sweep (supabase/functions/purge-verifications) removes
+--     approved clips once their 7 days are up.
 
--- 4. Decide: reject deletes now, approve starts the 7-day clock ---------------
+-- 4. Decide: approve starts the 7-day clock; reject is recorded by the browser
+--    after it has removed the files -------------------------------------------
 create or replace function public.decide_verification(request_id uuid, approve boolean)
 returns void
 language plpgsql security definer set search_path = public
@@ -58,36 +57,29 @@ begin
            expires_at = null, deleted_at = now()
      where id = request_id;
     update public.profiles set status = 'rejected' where id = req.profile;
-    perform public.verification_drop_files(req.audio_path, req.photo_path);
   end if;
 end;
 $$;
 revoke all on function public.decide_verification(uuid, boolean) from public;
 grant execute on function public.decide_verification(uuid, boolean) to authenticated;
 
--- 5. Sweep: approved clips past their date, plus any rejected row still holding files
-create or replace function public.purge_expired_verifications()
-returns integer
-language plpgsql security definer set search_path = public
-as $$
-declare
-  r record;
-  n integer := 0;
-begin
-  for r in
-    select id, audio_path, photo_path from public.verification_requests
-     where deleted_at is null
-       and ( (status = 'approved' and expires_at is not null and expires_at <= now())
-          or status = 'rejected' )
-  loop
-    perform public.verification_drop_files(r.audio_path, r.photo_path);
-    update public.verification_requests set deleted_at = now() where id = r.id;
-    n := n + 1;
-  end loop;
-  return n;
-end;
+-- 5. What the sweep has to remove ---------------------------------------------
+create or replace function public.verifications_due_for_deletion()
+returns table (id uuid, audio_path text, photo_path text)
+language sql security definer set search_path = public as $$
+  select id, audio_path, photo_path
+    from public.verification_requests
+   where deleted_at is null
+     and ( (status = 'approved'
+            and coalesce(expires_at, reviewed_at + interval '7 days', created_at + interval '7 days') <= now())
+        or status = 'rejected' )
 $$;
-revoke all on function public.purge_expired_verifications() from public;
+revoke all on function public.verifications_due_for_deletion() from public;
+
+-- rows approved before this rule existed get the same 7-day clock
+update public.verification_requests
+   set expires_at = coalesce(reviewed_at, created_at) + interval '7 days'
+ where status = 'approved' and expires_at is null;
 
 -- 6. Run the sweep once a day -------------------------------------------------
 create extension if not exists pg_cron;
@@ -97,6 +89,7 @@ begin
     perform cron.unschedule('wasla-purge-verifications');
   end if;
 end $$;
-select cron.schedule('wasla-purge-verifications', '17 3 * * *', $$select public.purge_expired_verifications();$$);
+-- pg_cron is installed for the sweep; point it at the edge function once it is
+-- deployed (see supabase/functions/purge-verifications/README.md).
 
 select 'retention applied' as result;
