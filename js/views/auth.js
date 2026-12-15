@@ -33,6 +33,12 @@ export function html() {
     <div class="card card-pad auth-card">
       <h2>${esc(t("signInTitle"))}</h2>
       <div class="stack" style="margin-top:16px;">
+        ${backendOn() ? `<div class="auth-methods">
+          <button class="method-btn" id="methodGoogle" type="button" aria-pressed="${state.user.method === "google"}" aria-label="${esc(t("googleBtn"))}">
+            <svg class="g-badge" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4.1H24v7.8h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.8-9.1 6.8-15.9z"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.9 1.3-4.4 2.2-7.6 2.2-5.8 0-10.7-3.8-12.4-9.1l-7.1 5.5C8.1 41 15.4 46 24 46z"/><path fill="#FBBC05" d="M11.6 28.4A13.6 13.6 0 0 1 10.9 24c0-1.5.3-3 .7-4.4l-7.1-5.5A22 22 0 0 0 2 24c0 3.5.8 6.9 2.5 9.9z"/><path fill="#EA4335" d="M24 10.4c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4.1 29.9 2 24 2 15.4 2 8.1 7 4.5 14.1l7.1 5.5C13.3 14.2 18.2 10.4 24 10.4z"/></svg>
+            <span>Google</span>
+          </button>
+        </div>` : `
         <div class="field">
           <label for="nameInput">${esc(t("nameLabel"))}</label>
           <input class="input" id="nameInput" type="text" autocomplete="given-name" maxlength="40"
@@ -69,6 +75,7 @@ export function html() {
           </div>
         </div>
         <button class="btn btn-primary btn-block" id="submitAuth" type="button">${esc(t("submit"))}</button>
+        `}
         <p class="tiny" id="authNote">${esc(backendOn() ? t("backendNote") : t("demoNote"))}</p>
         <p class="tiny"><a href="./privacy.html" target="_blank" rel="noopener">${esc(t("privacyLink"))}</a> · <a href="./terms.html" target="_blank" rel="noopener">${esc(t("termsLink"))}</a></p>
       </div>
@@ -127,9 +134,9 @@ function submit() {
 }
 
 export function bind(root) {
-  root.querySelector("#recordBtn").addEventListener("click", toggleRecording);
-  root.querySelector("#submitAuth").addEventListener("click", submit);
-  root.querySelector("#nameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+  root.querySelector("#recordBtn")?.addEventListener("click", toggleRecording);
+  root.querySelector("#submitAuth")?.addEventListener("click", submit);
+  root.querySelector("#nameInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
   root.querySelector("#methodGoogle").addEventListener("click", async () => {
     state.user.method = "google";
     save();
@@ -140,5 +147,5 @@ export function bind(root) {
     }
     refresh();
   });
-  root.querySelector("#methodPhone").addEventListener("click", () => { state.user.method = "phone"; save(); refresh(); });
+  root.querySelector("#methodPhone")?.addEventListener("click", () => { state.user.method = "phone"; save(); refresh(); });
 }

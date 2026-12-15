@@ -149,6 +149,21 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   adminAudio: "Message vocal",
   adminPhotoOpen: "Ouvrir la photo floutée",
   adminAudioFailed: "Impossible d'ouvrir le fichier",
+  verifNeedsClip: "Parle pendant 5 à 10 secondes en enregistrant.",
+  verifNeedsPledge: "Coche la case pour continuer.",
+  verifTooShortOnly: "L’enregistrement est trop court. Parle au moins cinq secondes.",
+  verifTooQuiet: "Le son est trop faible. Vérifie le micro, rapproche-toi et réessaie.",
+  verifNoSpeech: "Nous n’avons pas détecté assez de parole. Dis une phrase entière et réessaie.",
+  verifAudioUnavailable: "Le navigateur n’a pas pu vérifier le son. Vérifie le micro ou essaie Chrome sur Android.",
+  verifFinishCapture: "Termine ou annule d’abord l’enregistrement ou la photo.",
+  verifFrontCamera: "Caméra avant",
+  verifBackCamera: "Caméra arrière",
+  verifCapture: "Prendre une photo",
+  verifFlip: "Changer de caméra",
+  verifPhotoConfirm: "Utiliser cette photo",
+  verifCameraStarting: "Attends que l’aperçu apparaisse.",
+  adminSignInTitle: "Connexion à la modération",
+  adminSignInNote: "Utilise le compte Google autorisé à modérer.",
 } };
 
 export default LOCALE_FR;

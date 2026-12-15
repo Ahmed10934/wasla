@@ -149,6 +149,21 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   adminAudio: "Ses kaydı",
   adminPhotoOpen: "Bulanık fotoğrafı aç",
   adminAudioFailed: "Dosya açılamadı",
+  verifNeedsClip: "Konuşurken 5–10 saniye kayıt yap.",
+  verifNeedsPledge: "Devam etmek için kutuyu işaretle.",
+  verifTooShortOnly: "Kayıt çok kısa. En az beş saniye konuş.",
+  verifTooQuiet: "Ses çok kısık. Mikrofon iznini kontrol et, yaklaş ve tekrar dene.",
+  verifNoSpeech: "Yeterince konuşma algılanmadı. Tam bir cümle söyle ve tekrar dene.",
+  verifAudioUnavailable: "Tarayıcı sesi kontrol edemedi. Mikrofonu kontrol et veya Android’de Chrome’u dene.",
+  verifFinishCapture: "Önce kaydı ya da fotoğrafı tamamla veya iptal et.",
+  verifFrontCamera: "Ön kamera",
+  verifBackCamera: "Arka kamera",
+  verifCapture: "Fotoğraf çek",
+  verifFlip: "Kamerayı değiştir",
+  verifPhotoConfirm: "Bu fotoğrafı kullan",
+  verifCameraStarting: "Kamera önizlemesi açılana kadar bekle.",
+  adminSignInTitle: "Moderatör girişi",
+  adminSignInNote: "Moderatör yetkisi verilen Google hesabını kullan.",
 } };
 
 export default LOCALE_TR;

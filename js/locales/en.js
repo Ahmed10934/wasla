@@ -152,6 +152,21 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   adminAudio: "Voice clip",
   adminPhotoOpen: "Open blurred photo",
   adminAudioFailed: "Could not open the file",
+  verifNeedsClip: "Record 5–10 seconds while speaking.",
+  verifNeedsPledge: "Tick the checkbox to continue.",
+  verifTooShortOnly: "The clip is too short. Speak for at least five seconds.",
+  verifTooQuiet: "The recording is too quiet. Check microphone access, speak closer and try again.",
+  verifNoSpeech: "We didn’t detect enough speech. Speak a full sentence, then try again.",
+  verifAudioUnavailable: "The browser couldn’t check the audio. Check the microphone or try Android Chrome.",
+  verifFinishCapture: "Finish or cancel the recording or photo first.",
+  verifFrontCamera: "Front camera",
+  verifBackCamera: "Rear camera",
+  verifCapture: "Take photo",
+  verifFlip: "Switch camera",
+  verifPhotoConfirm: "Use this photo",
+  verifCameraStarting: "Wait for the camera preview, then try again.",
+  adminSignInTitle: "Moderator sign-in",
+  adminSignInNote: "Use the Google account that was given moderator access.",
 } };
 
 export default LOCALE_EN;

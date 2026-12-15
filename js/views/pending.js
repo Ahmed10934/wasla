@@ -45,3 +45,5 @@ export function bind(root) {
   });
   verification.bind(root);
 }
+
+export function leave() { verification.reset(); }

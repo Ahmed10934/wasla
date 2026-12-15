@@ -152,6 +152,21 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   adminAudio: "المقطع الصوتي",
   adminPhotoOpen: "فتح الصورة المشوشة",
   adminAudioFailed: "تعذّر فتح الملف",
+  verifNeedsClip: "سجّلي من ٥ لـ١٠ ثواني وإنتِ بتتكلمي.",
+  verifNeedsPledge: "وافقي على التعهد عشان تكمّلي.",
+  verifTooShortOnly: "التسجيل قصير. اتكلمي لمدة ٥ ثواني على الأقل.",
+  verifTooQuiet: "الصوت واطي قوي. اتأكدي من إذن المايك وقرّبي منه وجربي تاني.",
+  verifNoSpeech: "ملقيناش كلام كفاية في التسجيل. قولي جملة كاملة وجربي تاني.",
+  verifAudioUnavailable: "المتصفح مقدرش يفحص الصوت. اتأكدي من المايك أو جرّبي كروم على أندرويد.",
+  verifFinishCapture: "كمّلي التسجيل أو الصورة الأول، أو الغيها.",
+  verifFrontCamera: "الكاميرا الأمامية",
+  verifBackCamera: "الكاميرا الخلفية",
+  verifCapture: "التقاط الصورة",
+  verifFlip: "تبديل الكاميرا",
+  verifPhotoConfirm: "استخدام الصورة دي",
+  verifCameraStarting: "استني لحد ما معاينة الكاميرا تظهر وحاولي تاني.",
+  adminSignInTitle: "دخول المشرفات",
+  adminSignInNote: "ادخلي بحساب جوجل اللي معاه صلاحية الإشراف.",
 } };
 
 export default LOCALE_AR;

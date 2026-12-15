@@ -1,8 +1,8 @@
 /* Boot: theme, language, routing, app chrome. */
 import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js";
 import { state, load, save } from "./store.js";
-import { backendOn, currentSession, myProfile, whoami, myVerification } from "./backend.js";
-import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen } from "./ui.js";
+import { backendOn, currentSession, myProfile, whoami, myVerification, signInWithGoogle } from "./backend.js";
+import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen, esc, toast } from "./ui.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
@@ -20,7 +20,23 @@ const VIEWS = {
   assistant: assistantView,
   profile: profileView,
   settings: settingsView,
-  admin: adminView
+  admin: adminView,
+  adminSignIn: {
+    html: () => `<div class="card card-pad">
+      <h2>${esc(t('adminSignInTitle'))}</h2>
+      <p class="hint" style="margin:8px 0 14px;">${esc(t('adminSignInNote'))}</p>
+      <button class="btn btn-primary" type="button" id="adminGoogle">${esc(t('googleBtn'))}</button>
+      <button class="btn btn-outline" type="button" id="adminBack">${esc(t('back'))}</button>
+    </div>`,
+    bind(root) {
+      root.querySelector('#adminBack')?.addEventListener('click', () => navigate(state.user.name ? 'home' : 'auth'));
+      root.querySelector('#adminGoogle')?.addEventListener('click', async () => {
+        try { sessionStorage.setItem('wasla-admin-entry', '1'); } catch {}
+        const result = await signInWithGoogle();
+        if (result?.error) toast(result.error.message);
+      });
+    }
+  }
 };
 
 const NAV_VIEWS = ["home", "messages", "assistant", "profile", "settings"];
@@ -60,7 +76,9 @@ function applySeo() {
 
 function renderChrome() {
   const signedIn = Boolean(state.user.name);
-  document.body.classList.toggle("guest", !signedIn);
+  const showMemberNav = signedIn && state.user.status === 'active';
+  document.body.classList.toggle("guest", !showMemberNav);
+  for (const id of ['sideNav','tabbar']) { const nav = document.getElementById(id); if (nav) nav.hidden = !showMemberNav; }
   applyI18n(document);
   applySeo();
 
@@ -76,8 +94,7 @@ function renderChrome() {
     else b.removeAttribute("aria-current");
   });
 
-  const adminBtn = document.getElementById("adminBtn");
-  if (adminBtn) adminBtn.hidden = !(signedIn && state.user.moderator);
+  document.getElementById("adminGlyph")?.setAttribute("href", signedIn ? "#i-shield" : "#i-shield-eagle");
 }
 
 /* ---------- render ---------- */
@@ -110,8 +127,12 @@ function render() {
 /* ---------- routing ---------- */
 function navigate(view) {
   if (!VIEWS[view]) view = "home";
-  if (!state.user.name) view = "auth";
-  else if (state.user.status === "pending" && view !== "pending" && view !== "settings" && view !== "admin") view = "pending";
+  if (view === 'admin' && !state.user.moderator) view = 'adminSignIn';
+  if (view !== 'adminSignIn') {
+    if (!state.user.name) view = 'auth';
+    else if (state.user.status !== 'active' && view !== 'pending' && view !== 'admin') view = 'pending';
+  }
+  if (current === "pending" && view !== "pending") pendingView.leave();
   current = view;
   render();
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -139,7 +160,10 @@ async function syncSession() {
   if (!backendOn()) return;
   try {
     const session = await currentSession();
-    if (!session) return;
+    if (!session) {
+      Object.assign(state.user, { id: null, name: '', status: 'guest', moderator: false });
+      return;
+    }
     const profile = await myProfile(session);
     const meta = session.user.user_metadata || {};
     state.user.id = session.user.id;
@@ -180,11 +204,9 @@ async function boot() {
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeSheet(); });
   document.getElementById("adminBtn").addEventListener("click", () => {
-    if (!state.user.moderator) return;
-    navigate("admin");
+    navigate(state.user.moderator ? "admin" : "adminSignIn");
   });
-  const adminBtn = document.getElementById("adminBtn");
-  if (adminBtn) adminBtn.hidden = !state.user.moderator;
+
 
   const storyView = document.getElementById("storyView");
   storyView.addEventListener("click", (e) => {
@@ -203,7 +225,12 @@ async function boot() {
   }
 
   await syncSession();
-  navigate(state.user.name ? (state.user.status === "active" ? "home" : "pending") : "auth");
+  let cameFromModeratorEntry = false;
+  try {
+    cameFromModeratorEntry = sessionStorage.getItem('wasla-admin-entry') === '1';
+    if (cameFromModeratorEntry) sessionStorage.removeItem('wasla-admin-entry');
+  } catch {}
+  navigate(cameFromModeratorEntry && state.user.moderator ? 'admin' : state.user.name ? (state.user.status === 'active' ? 'home' : 'pending') : 'auth');
 
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     navigator.serviceWorker.register("./sw.js").catch(() => { /* offline shell is optional */ });

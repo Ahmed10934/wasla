@@ -1,255 +1,228 @@
-/*
- * Voice verification.
- *
- * What this does, honestly:
- *   1. records 5-10 seconds of the member's voice,
- *   2. runs a first-pass analysis in the browser (length, loudness, how much of
- *      the clip is silence) - this is a FILTER that catches empty or obviously
- *      wrong clips, NOT proof that the speaker is who she says she is,
- *   3. optionally captures a blurred photo for a human moderator,
- *   4. uploads both to the private "verification" bucket under her own folder,
- *   5. writes a verification_requests row that only a moderator can read.
- *
- * Nothing here is public: the bucket is private, the row is protected by RLS,
- * and the moderator decides. The interface says so in plain words.
- */
-import { t } from "./i18n.js";
-import { esc, icon, toast, refresh } from "./ui.js";
-import { state, save } from "./store.js";
-import { client } from "./backend.js";
+import { t } from './i18n.js';
+import { esc, icon, toast, refresh } from './ui.js';
+import { state, save } from './store.js';
+import { client } from './backend.js';
+import { MIN_MS, MAX_MS, SAMPLE_MS, rms, assessClip } from './voice-quality.js';
 
-export const MIN_MS = 5000;
-export const MAX_MS = 10000;
+const stopTracks = stream => stream?.getTracks().forEach(track => track.stop());
+const fmt = ms => (ms / 1000).toFixed(1) + 's';
+let session = 0, mic = null, camera = null, facing = 'user';
+let voiceBlob = null, photoBlob = null, photoDraft = null, photoUrl = '';
+let analysis = null, problem = '', pledge = false, busy = false, opening = '';
 
-let recorder = null;
-let chunks = [];
-let startedAt = 0;
-let timer = null;
-let elapsed = 0;
-let voiceBlob = null;
-let photoBlob = null;
-let analysis = null;
-let pledge = false;
-let busy = false;
-
+function releaseMic(m) {
+  clearInterval(m.timer);
+  if (m.rec.state !== 'inactive') m.rec.stop();
+  stopTracks(m.stream);
+  m.ctx.close().catch(() => {});
+}
+function closeCamera() { stopTracks(camera); camera = null; }
+function clearDraft() { if (photoUrl) URL.revokeObjectURL(photoUrl); photoUrl = ''; photoDraft = null; }
 export function reset() {
-  recorder = null; chunks = []; startedAt = 0; elapsed = 0;
-  voiceBlob = null; photoBlob = null; analysis = null; pledge = false; busy = false;
-  if (timer) { clearInterval(timer); timer = null; }
+  session++;
+  const m = mic; mic = null;
+  if (m) releaseMic(m);
+  closeCamera(); clearDraft();
+  voiceBlob = photoBlob = analysis = null;
+  problem = opening = ''; pledge = busy = false; facing = 'user';
 }
 
-function fmt(ms) { return (ms / 1000).toFixed(1) + "s"; }
-
-function analysisLine() {
-  if (!analysis) return "";
-  const parts = [
-    `${t("verifLength")}: ${fmt(analysis.ms)}`,
-    `${t("verifLoud")}: ${Math.round(analysis.rms * 100)}%`,
-    `${t("verifSilence")}: ${Math.round(analysis.silence * 100)}%`
-  ];
-  return parts.join(" · ");
+function blockedReason() {
+  if (busy) return 'verifSending';
+  if (opening || mic || camera || photoDraft) return 'verifFinishCapture';
+  if (problem) return problem;
+  if (!voiceBlob || !analysis?.ok) return analysis?.reason || 'verifNeedsClip';
+  if (!pledge) return 'verifNeedsPledge';
+  return '';
+}
+function button(id, label, cls = 'btn-outline') {
+  return `<button type="button" class="btn btn-sm ${cls}" id="${id}">${esc(t(label))}</button>`;
 }
 
 export function cardHtml() {
-  const ready = Boolean(voiceBlob) && analysis && analysis.ok;
-  const pct = Math.min(100, Math.round((elapsed / MAX_MS) * 100));
+  const reason = blockedReason();
+  const pct = Math.min(100, Math.round((mic?.elapsed || analysis?.ms || 0) / MAX_MS * 100));
   return `<div class="card card-pad" style="margin-top:14px;">
     <div class="row" style="align-items:flex-start;gap:10px;">
-      ${icon("mic", "")}
-      <div class="grow">
-        <strong style="font-size:15px;">${esc(t("verifTitle"))}</strong>
-        <p class="hint" style="margin-top:4px;">${esc(t("verifIntro"))}</p>
-      </div>
+      ${icon('mic', '')}<div class="grow"><strong>${esc(t('verifTitle'))}</strong>
+      <p class="hint" style="margin-top:4px;">${esc(t('verifIntro'))}</p></div>
     </div>
-
+    <p class="tiny" style="margin-top:10px;">${esc(t('verifStorageNote'))}</p>
     <div class="rec-bar" aria-hidden="true"><span id="recFill" style="width:${pct}%"></span></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:10px;">
-      <button class="btn btn-sm ${recorder ? "btn-outline" : "btn-primary"}" id="recBtn" type="button" ${busy ? "disabled" : ""}>
-        ${icon("mic", "ic-sm")}<span id="recBtnText">${esc(recorder ? t("verifStop") : voiceBlob ? t("verifAgain") : t("verifStart"))}</span>
+      <button class="btn btn-sm ${mic ? 'btn-outline' : 'btn-primary'}" id="recBtn" type="button" ${opening || busy || camera || photoDraft ? 'disabled' : ''}>
+        ${icon('mic','ic-sm')}<span>${esc(t(mic ? 'verifStop' : analysis || voiceBlob ? 'verifAgain' : 'verifStart'))}</span>
       </button>
-      <span class="tiny" id="recStatus">${recorder ? esc(fmt(elapsed)) + " / 10s" : voiceBlob ? "✓ " + esc(t("verifRecorded")) : esc(t("verifHint5to10"))}</span>
+      <span class="tiny" id="recStatus">${mic ? fmt(mic.elapsed) + ' / 10s' : analysis?.ok ? '✓ ' + esc(t('verifRecorded')) : esc(t('verifHint5to10'))}</span>
     </div>
-
-    ${analysis ? `<p class="tiny" id="recAnalysis" style="margin-top:8px;display:flex;gap:6px;align-items:flex-start;">
-        ${icon(analysis.ok ? "check" : "info", "ic-sm")}<span>${esc(analysisLine())}</span>
-      </p>
-      <p class="tiny" style="margin-top:4px;color:var(--muted);">${esc(t("verifFilterNote"))}</p>` : ""}
-
+    ${mic ? `<meter id="micLevel" value="0" min="0" max="0.15" aria-label="${esc(t('verifLoud'))}" style="width:100%;margin-top:6px;"></meter>` : ''}
+    ${analysis ? `<p class="tiny" style="margin-top:8px;">${esc(`${t('verifLength')}: ${fmt(analysis.ms)} · ${t('verifLoud')}: ${Math.round(analysis.rms * 100)}% · ${t('verifSilence')}: ${Math.round(analysis.silence * 100)}%`)}</p>` : ''}
+    <p class="tiny" style="margin-top:6px;">${esc(t('verifFilterNote'))}</p>
     <hr class="hr" />
-    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-sm btn-outline" id="photoBtn" type="button" ${busy ? "disabled" : ""}>
-        ${icon("camera", "ic-sm")}<span>${esc(photoBlob ? t("verifPhotoAgain") : t("verifPhoto"))}</span>
-      </button>
-      <span class="tiny" id="photoStatus">${photoBlob ? "✓ " + esc(t("verifPhotoDone")) : esc(t("verifPhotoHint"))}</span>
-    </div>
-
+    ${camera ? `<video id="verifCamera" muted playsinline autoplay style="width:100%;max-width:420px;max-height:320px;object-fit:contain;border-radius:12px;background:#171118;"></video>
+      <p class="tiny">${esc(t(facing === 'user' ? 'verifFrontCamera' : 'verifBackCamera'))}</p>
+      <div class="row" style="gap:8px;flex-wrap:wrap;">${button('verifCapture','verifCapture','btn-primary')}${button('verifFlip','verifFlip')}${button('verifCameraClose','cancel')}</div>` : ''}
+    ${photoDraft ? `<img src="${esc(photoUrl)}" alt="${esc(t('verifPhoto'))}" style="display:block;width:100%;max-width:420px;max-height:320px;object-fit:contain;border-radius:12px;" />
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px;">${button('verifPhotoConfirm','verifPhotoConfirm','btn-primary')}${button('photoBtn','verifPhotoAgain')}${button('verifCameraClose','cancel')}</div>` : ''}
+    ${!camera && !photoDraft ? `<div class="row" style="gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sm btn-outline" id="photoBtn" type="button" ${busy || mic || opening ? 'disabled' : ''}>${icon('camera','ic-sm')}${esc(t(photoBlob ? 'verifPhotoAgain' : 'verifPhoto'))}</button>
+      ${photoBlob ? `<span class="tiny">✓ ${esc(t('verifPhotoDone'))}</span>${button('photoRemove','delete')}` : ''}
+      </div><p class="tiny" style="margin-top:6px;">${esc(t('verifPhotoHint'))}</p>` : ''}
     <label class="pledge" style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-size:13px;">
-      <input type="checkbox" id="pledgeBox" ${pledge ? "checked" : ""} />
-      <span>${esc(t("verifPledge"))}</span>
+      <input type="checkbox" id="pledgeBox" ${pledge ? 'checked' : ''} ${busy ? 'disabled' : ''}/><span>${esc(t('verifPledge'))}</span>
     </label>
-
-    <p class="tiny" style="margin-top:10px;display:flex;gap:6px;align-items:flex-start;">
-      ${icon("lock", "ic-sm")}<span>${esc(t("verifStorageNote"))}</span>
-    </p>
-
-    <button class="btn btn-primary btn-block" id="verifSubmit" type="button" style="margin-top:12px;" ${ready && pledge && !busy ? "" : "disabled"}>
-      ${esc(busy ? t("verifSending") : t("verifSubmit"))}
-    </button>
+    <p class="hint" id="verifReason" role="status" style="margin-top:10px;" ${reason ? '' : 'hidden'}>${reason ? esc(t(reason)) : ''}</p>
+    <button class="btn btn-primary btn-block" id="verifSubmit" aria-describedby="verifReason" type="button" style="margin-top:8px;" ${reason ? 'disabled' : ''}>
+      ${esc(t(busy ? 'verifSending' : 'verifSubmit'))}</button>
   </div>`;
 }
 
-async function startRecording() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-    toast(t("voiceUnsupported"));
-    return;
-  }
+async function startMic() {
+  if (opening || busy || camera || photoDraft) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder || !Ctx) { problem = 'voiceUnsupported'; refresh(); return; }
+  let stream, ctx;
+  const generation = session;
+  voiceBlob = analysis = null; problem = ''; opening = 'mic'; refresh();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    chunks = [];
-    recorder = new MediaRecorder(stream);
-    recorder.addEventListener("dataavailable", (e) => { if (e.data && e.data.size) chunks.push(e.data); });
-    recorder.addEventListener("stop", async () => {
-      stream.getTracks().forEach((tr) => tr.stop());
-      if (timer) { clearInterval(timer); timer = null; }
-      const ms = Date.now() - startedAt;
-      recorder = null;
-      const type = chunks[0] && chunks[0].type ? chunks[0].type : "audio/webm";
-      voiceBlob = new Blob(chunks, { type });
-      analysis = await analyse(voiceBlob, ms);
-      if (!analysis.ok) toast(t("verifTooShort"));
-      refresh();
-    });
-    startedAt = Date.now();
-    elapsed = 0;
-    recorder.start();
-    timer = setInterval(() => {
-      elapsed = Date.now() - startedAt;
-      const fill = document.getElementById("recFill");
-      const status = document.getElementById("recStatus");
-      if (fill) fill.style.width = Math.min(100, Math.round((elapsed / MAX_MS) * 100)) + "%";
-      if (status) status.textContent = fmt(elapsed) + " / 10s";
-      if (elapsed >= MAX_MS && recorder && recorder.state === "recording") recorder.stop();
-    }, 120);
-    refresh();
-  } catch (e) {
-    recorder = null;
-    toast(t("voiceDenied"));
-  }
-}
-
-/* First pass only: length, loudness and how much of the clip is silence. */
-async function analyse(blob, ms) {
-  const base = { ms, rms: 0, silence: 1, ok: false };
-  try {
-    const buf = await blob.arrayBuffer();
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return { ...base, ok: ms >= MIN_MS && ms <= MAX_MS + 1500 };
-    const ctx = new Ctx();
-    const audio = await ctx.decodeAudioData(buf.slice(0));
-    const data = audio.getChannelData(0);
-    let sum = 0, quiet = 0;
-    const step = Math.max(1, Math.floor(data.length / 20000));
-    let count = 0;
-    for (let i = 0; i < data.length; i += step) {
-      const v = data[i];
-      sum += v * v;
-      if (Math.abs(v) < 0.01) quiet++;
-      count++;
+    ctx = new Ctx();
+    // Start from the same user gesture so Chromium/Safari allow the graph to run.
+    const resumed = ctx.resume().then(() => true, () => false);
+    const supported = navigator.mediaDevices.getSupportedConstraints?.() || {};
+    const audio = Object.fromEntries(['echoCancellation','noiseSuppression','autoGainControl']
+      .filter(key => supported[key]).map(key => [key,{ ideal: true }]));
+    stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+    if (generation !== session) return;
+    if (!(await Promise.race([resumed, new Promise(resolve => setTimeout(() => resolve(false), 1500))])) || ctx.state !== 'running' || !stream.getAudioTracks().length) {
+      problem = 'verifAudioUnavailable'; return;
     }
-    const rms = Math.sqrt(sum / Math.max(1, count));
-    const silence = quiet / Math.max(1, count);
-    ctx.close();
-    const longEnough = ms >= MIN_MS;
-    const audible = rms > 0.008;
-    const notMostlySilent = silence < 0.85;
-    return { ms, rms, silence, ok: longEnough && audible && notMostlySilent };
+    const source = ctx.createMediaStreamSource(stream);
+    const raw = ctx.createAnalyser(), speech = ctx.createAnalyser();
+    raw.fftSize = speech.fftSize = 2048;
+    const low = ctx.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 150;
+    const high = ctx.createBiquadFilter(); high.type = 'lowpass'; high.frequency.value = 3200;
+    source.connect(raw); source.connect(low); low.connect(high); high.connect(speech);
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    raw.connect(mute); speech.connect(mute); mute.connect(ctx.destination);
+    const rawData = new Float32Array(raw.fftSize), bandData = new Float32Array(speech.fftSize);
+    const mimeType = ['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus']
+      .find(type => MediaRecorder.isTypeSupported?.(type));
+    const rec = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const m = { rec, ctx, stream, timer: null, start: performance.now(), elapsed: 0, ended: 0, frames: [], chunks: [] };
+    rec.ondataavailable = e => { if (e.data?.size) m.chunks.push(e.data); };
+    rec.onerror = () => { if (mic === m) problem = 'verifAudioUnavailable'; finishMic(m); };
+    rec.onstop = () => {
+      if (mic !== m || generation !== session) return;
+      mic = null; releaseMic(m);
+      const time = Math.round(Math.min(MAX_MS, (m.ended || performance.now()) - m.start));
+      analysis = assessClip(time, m.frames);
+      const candidate = new Blob(m.chunks, { type: m.chunks[0]?.type || rec.mimeType });
+      if (!candidate.size) problem = 'verifAudioUnavailable';
+      voiceBlob = candidate.size && analysis.ok && !problem ? candidate : null;
+      refresh();
+    };
+    rec.start();
+    mic = m;
+    m.timer = setInterval(() => {
+      m.elapsed = Math.min(MAX_MS, performance.now() - m.start);
+      raw.getFloatTimeDomainData(rawData); speech.getFloatTimeDomainData(bandData);
+      const level = rms(rawData), band = rms(bandData);
+      m.frames.push({ level, band });
+      const bar = document.querySelector('#recFill'), label = document.querySelector('#recStatus'), meter = document.querySelector('#micLevel');
+      if (bar) bar.style.width = `${100 * m.elapsed / MAX_MS}%`;
+      if (label) label.textContent = `${fmt(m.elapsed)} / 10s`;
+      if (meter) meter.value = level;
+      if (m.elapsed >= MAX_MS) finishMic(m);
+    }, SAMPLE_MS);
   } catch (e) {
-    return { ...base, ok: ms >= MIN_MS && ms <= MAX_MS + 1500 };
+    if (generation === session) problem = e?.name === 'NotAllowedError' ? 'voiceDenied' : 'verifAudioUnavailable';
+  } finally {
+    if (mic?.stream !== stream) { stopTracks(stream); ctx?.close().catch(() => {}); }
+    if (generation === session) { opening = ''; refresh(); }
   }
 }
+function finishMic(m) {
+  if (!m || mic !== m || m.rec.state === 'inactive') return;
+  m.ended = performance.now(); clearInterval(m.timer); m.rec.stop();
+}
 
-/* Optional blurred photo: blur happens on the canvas before anything leaves. */
-async function takeBlurredPhoto() {
+async function openCamera(nextFacing = facing) {
+  if (mic || busy || opening) return;
+  closeCamera(); clearDraft(); facing = nextFacing;
+  const generation = session; opening = 'cam'; refresh();
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-    const video = document.createElement("video");
-    video.srcObject = stream;
-    video.muted = true;
-    await video.play();
-    await new Promise((r) => setTimeout(r, 700));
-    const canvas = document.createElement("canvas");
-    const w = 480;
-    const h = Math.round((video.videoHeight || 640) / (video.videoWidth || 480) * w);
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    ctx.filter = "blur(14px)";
-    ctx.drawImage(video, 0, 0, w, h);
-    stream.getTracks().forEach((tr) => tr.stop());
-    const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.7));
-    if (blob) { photoBlob = blob; toast(t("verifPhotoDone")); refresh(); }
-  } catch (e) {
-    toast(t("verifPhotoDenied"));
-  }
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing }, width: { ideal: 640 } }, audio: false });
+    if (generation !== session) { stopTracks(stream); return; }
+    camera = stream;
+    facing = camera.getVideoTracks()[0]?.getSettings?.().facingMode || facing;
+  } catch { if (generation === session) toast(t('verifPhotoDenied')); }
+  finally { if (generation === session) { opening = ''; refresh(); } }
+}
+async function capturePhoto() {
+  const video = document.querySelector('#verifCamera');
+  if (!video?.videoWidth || !video.videoHeight || video.readyState < 2) { toast(t('verifCameraStarting')); return; }
+  const generation = session;
+  try {
+    const small = document.createElement('canvas'), blurred = document.createElement('canvas');
+    blurred.width = 360; blurred.height = Math.round(360 * video.videoHeight / video.videoWidth);
+    small.width = 24; small.height = Math.max(1, Math.round(24 * video.videoHeight / video.videoWidth));
+    small.getContext('2d').drawImage(video, 0, 0, small.width, small.height);
+    // Downsample first. Even browsers without CanvasRenderingContext2D.filter never encode a raw frame.
+    const ctx = blurred.getContext('2d'); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(small, 0, 0, blurred.width, blurred.height);
+    closeCamera(); opening = 'photo'; refresh();
+    const result = await new Promise(resolve => blurred.toBlob(resolve, 'image/jpeg', 0.72));
+    if (!result) throw new Error('photo encoding failed');
+    if (generation === session) { photoDraft = result; photoUrl = URL.createObjectURL(photoDraft); }
+  } catch { if (generation === session) toast(t('verifPhotoDenied')); }
+  finally { if (generation === session) { opening = ''; refresh(); } }
 }
 
 async function submit() {
-  if (busy) return;
-  const sb = await client();
-  if (!sb) { toast(t("verifNeedsBackend")); return; }
-  const { data: auth } = await sb.auth.getUser();
-  const uid = auth && auth.user ? auth.user.id : null;
-  if (!uid) { toast(t("verifNeedsSignIn")); return; }
-
-  busy = true;
-  refresh();
+  if (blockedReason()) return;
+  const audio = voiceBlob, photo = photoBlob, measures = analysis;
+  const generation = session;
+  busy = true; refresh();
   try {
-    const stamp = Date.now();
-    const voicePath = `${uid}/voice-${stamp}.webm`;
-    const up1 = await sb.storage.from("verification").upload(voicePath, voiceBlob, { contentType: voiceBlob.type || "audio/webm", upsert: true });
-    if (up1.error) throw up1.error;
-
-    let photoPath = null;
-    if (photoBlob) {
-      photoPath = `${uid}/photo-${stamp}.jpg`;
-      const up2 = await sb.storage.from("verification").upload(photoPath, photoBlob, { contentType: "image/jpeg", upsert: true });
-      if (up2.error) throw up2.error;
+    const sb = await client();
+    if (!sb) { toast(t('verifNeedsBackend')); return; }
+    const { data: auth } = await sb.auth.getUser();
+    if (!auth?.user?.id) { toast(t('verifNeedsSignIn')); return; }
+    if (session !== generation) return;
+    const uid = auth.user.id, stamp = Date.now();
+    const mime = audio.type.split(';')[0];
+    const extension = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[mime];
+    if (!extension) { toast(t('verifAudioUnavailable')); return; }
+    const voicePath = `${uid}/voice-${stamp}.${extension}`, photoPath = photo ? `${uid}/photo-${stamp}.jpg` : null;
+    const bucket = sb.storage.from('verification');
+    const { error: soundError } = await bucket.upload(voicePath, audio, { contentType: mime, upsert: false });
+    if (soundError) throw soundError;
+    if (photo) {
+      const { error } = await bucket.upload(photoPath, photo, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw error;
     }
-
-    const note = analysis
-      ? `len=${(analysis.ms / 1000).toFixed(1)}s rms=${analysis.rms.toFixed(3)} silence=${analysis.silence.toFixed(2)}`
-      : null;
-
-    const ins = await sb.from("verification_requests").insert({
-      profile: uid,
-      audio_path: voicePath,
-      photo_path: photoPath,
-      note,
-      pledge: true
-    });
-    if (ins.error) throw ins.error;
-
-    state.user.verifySubmitted = true;
-    save();
-    toast(t("verifSent"));
-  } catch (e) {
-    toast(e && e.message ? e.message : t("verifFailed"));
-  } finally {
-    busy = false;
-    refresh();
-  }
+    const note = `len=${fmt(measures.ms)} rms=${measures.rms.toFixed(3)} silence=${measures.silence.toFixed(2)}`;
+    const { error } = await sb.from('verification_requests').insert({ profile: uid, audio_path: voicePath, photo_path: photoPath, note, pledge: true });
+    if (error) throw error;
+    if (session === generation) {
+      state.user.verifySubmitted = true;
+      save(); reset(); toast(t('verifSent')); refresh();
+    }
+  } catch { if (session === generation) toast(t('verifFailed')); }
+  finally { if (session === generation) { busy = false; refresh(); } }
 }
 
 export function bind(root) {
-  const rec = root.querySelector("#recBtn");
-  if (rec) rec.addEventListener("click", () => {
-    if (recorder && recorder.state === "recording") { recorder.stop(); return; }
-    startRecording();
-  });
-  const photo = root.querySelector("#photoBtn");
-  if (photo) photo.addEventListener("click", takeBlurredPhoto);
-  const box = root.querySelector("#pledgeBox");
-  if (box) box.addEventListener("change", () => { pledge = box.checked; refresh(); });
-  const sub = root.querySelector("#verifSubmit");
-  if (sub) sub.addEventListener("click", submit);
+  const click = (selector, fn) => root.querySelector(selector)?.addEventListener('click', fn);
+  click('#recBtn', () => mic ? finishMic(mic) : startMic());
+  click('#photoBtn', () => openCamera());
+  click('#verifFlip', () => openCamera(facing === 'user' ? 'environment' : 'user'));
+  click('#verifCapture', capturePhoto);
+  click('#verifCameraClose', () => { closeCamera(); clearDraft(); refresh(); });
+  click('#verifPhotoConfirm', () => { photoBlob = photoDraft; clearDraft(); refresh(); });
+  click('#photoRemove', () => { if (!busy) { photoBlob = null; refresh(); } });
+  root.querySelector('#pledgeBox')?.addEventListener('change', event => { pledge = event.target.checked; refresh(); });
+  click('#verifSubmit', submit);
+  const video = root.querySelector('#verifCamera');
+  if (video && camera) { video.srcObject = camera; video.play().catch(() => {}); }
 }

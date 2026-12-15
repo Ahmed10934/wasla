@@ -149,6 +149,21 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   adminAudio: "आवाज़ क्लिप",
   adminPhotoOpen: "धुँधली फ़ोटो खोलें",
   adminAudioFailed: "फ़ाइल नहीं खुल सकी",
+  verifNeedsClip: "बोलते हुए 5 से 10 सेकंड रिकॉर्ड करें।",
+  verifNeedsPledge: "आगे बढ़ने के लिए बॉक्स पर टिक करें।",
+  verifTooShortOnly: "रिकॉर्डिंग बहुत छोटी है। कम से कम पाँच सेकंड बोलें।",
+  verifTooQuiet: "आवाज़ बहुत धीमी है। माइक्रोफ़ोन की अनुमति देखें, पास आकर फिर बोलें।",
+  verifNoSpeech: "पर्याप्त आवाज़ नहीं मिली। पूरा वाक्य बोलकर दोबारा कोशिश करें।",
+  verifAudioUnavailable: "ब्राउज़र आवाज़ की जाँच नहीं कर सका। माइक्रोफ़ोन देखें या Android पर Chrome आज़माएँ।",
+  verifFinishCapture: "पहले रिकॉर्डिंग या फ़ोटो पूरी करें या रद्द करें।",
+  verifFrontCamera: "आगे का कैमरा",
+  verifBackCamera: "पीछे का कैमरा",
+  verifCapture: "फ़ोटो लें",
+  verifFlip: "कैमरा बदलें",
+  verifPhotoConfirm: "यह फ़ोटो इस्तेमाल करें",
+  verifCameraStarting: "कैमरा प्रीव्यू आने दें और फिर कोशिश करें।",
+  adminSignInTitle: "मॉडरेटर साइन-इन",
+  adminSignInNote: "मॉडरेटर की अनुमति वाला Google खाता इस्तेमाल करें।",
 } };
 
 export default LOCALE_HI;

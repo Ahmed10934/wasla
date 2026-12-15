@@ -149,6 +149,21 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   adminAudio: "Clip de voz",
   adminPhotoOpen: "Abrir la foto desenfocada",
   adminAudioFailed: "No se pudo abrir el archivo",
+  verifNeedsClip: "Graba de 5 a 10 segundos hablando.",
+  verifNeedsPledge: "Marca la casilla para continuar.",
+  verifTooShortOnly: "La grabación es corta. Habla durante al menos cinco segundos.",
+  verifTooQuiet: "El volumen es muy bajo. Comprueba el micrófono, acércate e inténtalo de nuevo.",
+  verifNoSpeech: "No detectamos suficiente voz. Di una frase entera y vuelve a intentarlo.",
+  verifAudioUnavailable: "El navegador no pudo comprobar el audio. Comprueba el micrófono o prueba Chrome en Android.",
+  verifFinishCapture: "Termina o cancela primero la grabación o la foto.",
+  verifFrontCamera: "Cámara frontal",
+  verifBackCamera: "Cámara trasera",
+  verifCapture: "Tomar foto",
+  verifFlip: "Cambiar de cámara",
+  verifPhotoConfirm: "Usar esta foto",
+  verifCameraStarting: "Espera a que aparezca la vista previa.",
+  adminSignInTitle: "Acceso de moderación",
+  adminSignInNote: "Usa la cuenta de Google con permisos de moderación.",
 } };
 
 export default LOCALE_ES;

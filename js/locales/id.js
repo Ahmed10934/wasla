@@ -149,6 +149,21 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   adminAudio: "Klip suara",
   adminPhotoOpen: "Buka foto diburamkan",
   adminAudioFailed: "Berkas tidak bisa dibuka",
+  verifNeedsClip: "Rekam 5–10 detik sambil berbicara.",
+  verifNeedsPledge: "Centang kotak untuk melanjutkan.",
+  verifTooShortOnly: "Rekaman terlalu pendek. Bicaralah setidaknya lima detik.",
+  verifTooQuiet: "Suara terlalu pelan. Periksa mikrofon, bicara lebih dekat, lalu coba lagi.",
+  verifNoSpeech: "Ucapan belum cukup jelas. Ucapkan satu kalimat lengkap dan coba lagi.",
+  verifAudioUnavailable: "Peramban gagal memeriksa audio. Periksa mikrofon atau coba Chrome di Android.",
+  verifFinishCapture: "Selesaikan atau batalkan rekaman atau foto dulu.",
+  verifFrontCamera: "Kamera depan",
+  verifBackCamera: "Kamera belakang",
+  verifCapture: "Ambil foto",
+  verifFlip: "Ganti kamera",
+  verifPhotoConfirm: "Gunakan foto ini",
+  verifCameraStarting: "Tunggu pratinjau kamera, lalu coba lagi.",
+  adminSignInTitle: "Masuk sebagai moderator",
+  adminSignInNote: "Gunakan akun Google yang diberi akses moderator.",
 } };
 
 export default LOCALE_ID;
