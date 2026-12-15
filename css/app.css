@@ -453,7 +453,10 @@ img, video, canvas, svg { max-width: 100%; }
 .chat-head .avatar { --sz: 38px; flex: 0 0 auto; }
 .chat-name { font-weight: 600; font-size: 15px; }
 .thread { display: flex; flex-direction: column; gap: 8px; min-height: 46vh; max-height: 56vh; overflow-y: auto; padding: 14px 4px; }
-.bubble { max-width: 80%; padding: 9px 13px; border-radius: 16px; font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.thread { align-items: flex-start; }
+.bubble { width: fit-content; max-width: 75%; padding: 8px 12px; border-radius: 16px;
+  font-size: 14.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble .bubble-meta { display: inline; margin-inline-start: 8px; font-size: 10.5px; opacity: .7; white-space: nowrap; }
 .msg-form { position: sticky; bottom: 0; background: var(--surface); }
 html[dir="rtl"] #threadBack .ic, html[dir="rtl"] .ic-back { transform: scaleX(-1); }
 
