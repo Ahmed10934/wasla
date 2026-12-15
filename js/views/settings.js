@@ -26,6 +26,14 @@ export function html() {
     </div>
 
     <div class="card card-pad" style="margin-top:14px;">
+      <div class="field-label">${esc(t("accentLabel"))}</div>
+      <div class="accent-row" role="group" aria-label="${esc(t("accentLabel"))}">
+        ${[["rose", "accentRose"], ["plum", "accentPlum"], ["teal", "accentTeal"], ["amber", "accentAmber"]].map(([key, label]) => `
+          <button class="accent-dot" data-accent-set="${key}" aria-pressed="${(state.accent || "rose") === key}" aria-label="${esc(t(label))}" title="${esc(t(label))}"></button>`).join("")}
+      </div>
+    </div>
+
+    <div class="card card-pad" style="margin-top:14px;">
       <div class="field-label">${esc(t("dataLabel"))}</div>
       <div class="set-row">
         <div class="grow">
@@ -61,6 +69,10 @@ export function html() {
 export function bind(root) {
   root.querySelectorAll("[data-setlang]").forEach((b) => b.addEventListener("click", () => {
     state.lang = b.getAttribute("data-setlang");
+    refresh();
+  }));
+  root.querySelectorAll("[data-accent-set]").forEach((b) => b.addEventListener("click", () => {
+    state.accent = b.getAttribute("data-accent-set");
     refresh();
   }));
   root.querySelectorAll("[data-theme-set]").forEach((b) => b.addEventListener("click", () => {

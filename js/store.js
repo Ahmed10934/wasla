@@ -20,6 +20,7 @@ export function freshState() {
     v: 2,
     lang: null,
     theme: "system",
+    accent: "rose",
     user: { name: "", handle: "", status: "guest", method: null, voice: false, moderator: false },
     privacy: { accountType: "private", hideFollowing: false },
     posts: [],

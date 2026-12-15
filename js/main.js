@@ -79,6 +79,7 @@ function resolvedTheme() {
 function applyTheme() {
   const resolved = resolvedTheme();
   document.documentElement.setAttribute("data-theme", resolved);
+  document.documentElement.setAttribute("data-accent", state.accent || "rose");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", resolved === "dark" ? "#12100F" : "#FAF7F5");
   const barColor = resolved === "dark" ? "#12100F" : "#FAF7F5";

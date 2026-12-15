@@ -64,6 +64,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   fbPlaceholder: "Your notes or the problem you hit…", fbSend: "Send feedback",
   fbSaved: "Feedback saved on this device", fbRate1: "Poor", fbRate2: "Fair", fbRate3: "Good",
   fbRate4: "Very good", fbRate5: "Excellent",
+  accentLabel: "App colour", accentRose: "Rose", accentPlum: "Plum", accentTeal: "Teal", accentAmber: "Amber",
   settingsTitle: "Settings", languageLabel: "Language", themeLabel: "Theme",
   themeLight: "Light", themeDark: "Dark", themeSystem: "System",
   dataLabel: "Your data", resetData: "Clear demo data", resetConfirm: "Everything on this device will be deleted. Sure?",
