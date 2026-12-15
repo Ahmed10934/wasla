@@ -63,7 +63,7 @@ async function send() {
   sending = true;
   refresh();
   try {
-    const row = { reporter: uid, kind, stars: kind === "complaint" ? null : stars, body, contact: contact || null };
+    const row = { reporter: uid, kind, stars: kind === "complaint" ? null : stars, body, reason: body.slice(0, 500), contact: contact || null };
     const ins = await sb.from("reports").insert(row).select("id").maybeSingle();
     if (ins.error) throw ins.error;
 

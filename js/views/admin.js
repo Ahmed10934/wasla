@@ -34,11 +34,12 @@ async function load() {
       .order("created_at", { ascending: true })
       .limit(50),
     sb.from("reports")
-      .select("id, kind, stars, body, contact, status, created_at, reporter, subject_profile")
+      .select("id, kind, stars, body, contact, status, created_at, reporter, target_profile, target_post")
       .eq("status", "open")
       .order("created_at", { ascending: false })
       .limit(50)
   ]);
+  if (q.error || r.error) toast(t("fbFailed"));
   queue = (q.data || []);
   reports = (r.data || []);
   loading = false;
@@ -157,7 +158,7 @@ export function bind(root) {
   root.querySelectorAll("[data-handle]").forEach((b) => b.addEventListener("click", async () => {
     const sb = await client();
     if (!sb) return;
-    const { error } = await sb.from("reports").update({ status: "handled" }).eq("id", b.getAttribute("data-handle"));
+    const { error } = await sb.from("reports").update({ status: "closed" }).eq("id", b.getAttribute("data-handle"));
     if (error) { toast(error.message); return; }
     loaded = false;
     load();
