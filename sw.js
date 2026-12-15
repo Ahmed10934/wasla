@@ -1,5 +1,5 @@
 /* Offline shell. Bump CACHE when you change any cached file. */
-const CACHE = "wasla-v3.0.7";
+const CACHE = "wasla-v3.0.8";
 const ASSETS = [
   "./",
   "./index.html",
@@ -31,7 +31,10 @@ const ASSETS = [
   "./js/views/profile.js",
   "./js/views/settings.js",
   "./assets/icons/icon-192.png",
-  "./assets/icons/icon-512.png"
+  "./assets/icons/icon-512.png",
+  "./assets/icons/mark-64.png",
+  "./assets/icons/apple-touch-icon.png",
+  "./assets/favicon-32.png"
 ];
 
 self.addEventListener("install", (event) => {

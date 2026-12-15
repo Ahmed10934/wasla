@@ -64,8 +64,6 @@ function renderChrome() {
   applyI18n(document);
   applySeo();
 
-  const mark = document.getElementById("brandMark");
-  if (mark) mark.textContent = state.lang === "ar" ? "و" : "W";
   const langLabel = document.getElementById("langLabel");
   if (langLabel) langLabel.textContent = langName(state.lang);
   const foot = document.getElementById("sideFoot");
