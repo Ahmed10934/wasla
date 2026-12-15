@@ -3,6 +3,9 @@
    ============================================================ */
 :root {
   color-scheme: light;
+  /* System-bar insets: env() in a browser, and Capacitor injects --safe-area-inset-* inside the Android app. */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
   --paper: #FAF7F5;
   --surface: #FFFFFF;
   --surface-2: #F4EEEC;
@@ -120,7 +123,7 @@ a { color: var(--brand-ink); }
 .topbar {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px;
+  padding: calc(10px + var(--safe-top)) 16px 10px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--line);
@@ -269,8 +272,8 @@ html[dir="rtl"] .switch input:checked + .switch-track::after { transform: transl
 /* ---------------- bottom nav / sidebar ---------------- */
 .tabbar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 45;
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
   display: grid; grid-template-columns: repeat(4, 1fr);
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(16px);
@@ -321,7 +324,7 @@ html[dir="rtl"] .switch input:checked + .switch-track::after { transform: transl
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   border: 1px solid var(--line); border-bottom: 0;
   box-shadow: var(--shadow-2);
-  padding: 8px 0 max(16px, env(safe-area-inset-bottom));
+  padding: 8px 0 max(16px, var(--safe-bottom));
   max-height: 88vh; overflow: auto;
   animation: sheet-in .24s var(--ease);
 }
