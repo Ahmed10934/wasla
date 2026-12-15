@@ -444,7 +444,7 @@ img, video, canvas, svg { max-width: 100%; }
 .chat-day { align-self: center; background: var(--surface); color: var(--muted); font-size: 11px; padding: 4px 10px; border-radius: 8px; box-shadow: var(--shadow-1); }
 .bubble { max-width: 78%; padding: 7px 11px 6px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; box-shadow: 0 1px 1px rgba(29, 21, 25, .07); }
 .bubble.them { align-self: flex-start; background: var(--surface); border-start-start-radius: 4px; }
-.bubble.me { align-self: flex-end; background: color-mix(in srgb, var(--brand) 16%, var(--surface)); border-start-end-radius: 4px; }
+.bubble.me { align-self: flex-end; background: color-mix(in srgb, var(--brand) 26%, var(--surface)); color: var(--ink); border-start-end-radius: 4px; }
 .bubble .meta { display: flex; justify-content: flex-end; gap: 4px; align-items: center; font-size: 10px; color: var(--muted); margin-top: 2px; }
 .bubble .tick { color: var(--brand); }
 .chat-composer { display: flex; align-items: center; gap: 8px; padding: 8px 10px calc(8px + var(--safe-bottom)); }
