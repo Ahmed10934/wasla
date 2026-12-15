@@ -419,3 +419,11 @@ img, video, canvas, svg { max-width: 100%; }
 .post-text { font-size: clamp(14px, 3.9vw, 15.5px); }
 .profile-name { font-size: clamp(17px, 4.6vw, 20px); }
 .pending h2 { font-size: clamp(18px, 4.8vw, 22px); }
+
+/* Keep the guest cards in separate rows on phones, including wrapped translations. */
+@media (max-width: 879px) {
+  .auth { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-items: start; row-gap: 20px; }
+  .auth > .hero, .auth > .auth-card { min-width: 0; min-height: 0; position: relative; overflow-wrap: anywhere; }
+  .auth > .hero { z-index: 0; box-shadow: var(--shadow-1); }
+  .auth > .auth-card { z-index: 1; }
+}
