@@ -1,23 +1,35 @@
-/* Local help assistant. Rules only: replace answerFor() with a backend call. */
-import { t } from "../i18n.js";
+/* Help assistant: common questions are answered on the device, everything else streams from the proxy. */
+import { t, has } from "../i18n.js";
 import { esc, icon, refresh } from "../ui.js";
 import { state, pushAI } from "../store.js";
 import { CONFIG } from "../config.js";
 
 const INTENTS = [
+  { key: "aiAnsPosting", words: ["publish", "posting", "posts", "post", "composer", "بوست", "منشور", "أنشر", "انشر", "نشر", "أنزّل بوست"] },
+  { key: "aiAnsProfile", words: ["profile", "username", "handle", "display name", "بروفايل", "اسمي", "اليوزر", "يوزر", "الاسم"] },
+  { key: "aiAnsAccount", words: ["delete my account", "reset", "clear data", "log out", "logout", "حذف", "امسح", "مسح", "خروج", "أسجل خروج"] },
+  { key: "aiAnsApp", words: ["install", "apk", "update the app", "download", "تثبيت", "أنزّل", "تحميل", "تحديث" ] },
+  { key: "aiAnsLanguage", words: ["language", "arabic", "english", "لغة", "عربي", "انجليزي", "إنجليزي"] },
   { key: "aiAnsPrivacy", words: ["privacy", "private", "خصوص", "privat", "gizli", "privacidad", "गोपनीय", "privasi", "gizlilik"] },
-  { key: "aiAnsSafety", words: ["rule", "rules", "report", "قواعد", "بلاغ", "règle", "regla", "kural", "नियम", "शिकायत", "aturan"] },
+  { key: "aiAnsSafety", words: ["rules", "rule", "report", "قواعد", "بلاغ", "règle", "regla", "kural", "नियम", "शिकायत", "aturan"] },
   { key: "aiAnsVerification", words: ["verif", "تحقق", "vérif", "doğrula", "सत्यापन", "verifikasi", "voice", "صوت", "ses", "आवाज़"] },
   { key: "aiAnsHelp", words: ["help", "مساعدة", "aide", "ayuda", "yardım", "मदद", "bantuan"] },
   { key: "aiAnsGreeting", words: ["hi", "hello", "سلام", "اهلا", "أهلا", "bonjour", "hola", "merhaba", "नमस्ते", "hai"] }
 ];
 
-function answerFor(text) {
-  const low = String(text).toLowerCase();
+// Latin words match whole words only, so "hi" cannot fire inside "this". Other scripts match as substrings.
+function wordHit(low, word) {
+  if (/^[a-z ]+$/.test(word)) return new RegExp("(^|[^a-z])" + word + "([^a-z]|$)").test(low);
+  return low.includes(word);
+}
+
+function localAnswer(text) {
+  const low = String(text || "").toLowerCase();
   for (const intent of INTENTS) {
-    if (intent.words.some((w) => low.includes(w))) return t(intent.key);
+    if (!has(intent.key)) continue;
+    if (intent.words.some((w) => wordHit(low, w))) return t(intent.key);
   }
-  return t("aiAnsFallback");
+  return null;
 }
 
 export function html() {
@@ -46,21 +58,66 @@ export function html() {
     </p>`;
 }
 
-async function remoteAnswer(val) {
-  if (!CONFIG.aiEndpoint) return null;
+function endpoint() {
+  return CONFIG.aiEndpoint || "";
+}
+
+// Streams the answer as it is written. Calls onDelta for each piece, resolves with
+// { text } for a finished answer, { blocked: true }, or null when the proxy is unavailable.
+async function streamAnswer(val, onDelta) {
+  const url = endpoint();
+  if (!url || typeof fetch !== "function") return null;
+  let res;
   try {
-    const res = await fetch(CONFIG.aiEndpoint, {
+    res = await fetch(url, {
       method: "POST",
-      headers: { "content-type": "application/json", apikey: CONFIG.supabaseAnonKey, authorization: "Bearer " + CONFIG.supabaseAnonKey },
-      body: JSON.stringify({ message: val, lang: state.lang })
+      headers: {
+        "content-type": "application/json",
+        apikey: CONFIG.supabaseAnonKey,
+        authorization: "Bearer " + CONFIG.supabaseAnonKey
+      },
+      body: JSON.stringify({ message: val, lang: state.lang, stream: true })
     });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (data && data.blocked) return t("aiRefusal");
-    return data && data.reply ? String(data.reply) : null;
   } catch (e) {
     return null;
   }
+  if (!res || !res.ok) return null;
+
+  const type = String(res.headers.get("content-type") || "").toLowerCase();
+  if (!type.includes("event-stream") || !res.body || !res.body.getReader) {
+    const data = await res.json().catch(() => null);
+    if (data && data.blocked) return { blocked: true };
+    return data && data.reply ? { text: String(data.reply) } : null;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let full = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let cut;
+    while ((cut = buffer.indexOf("\n\n")) >= 0) {
+      const frame = buffer.slice(0, cut);
+      buffer = buffer.slice(cut + 2);
+      for (const line of frame.split("\n")) {
+        if (line.indexOf("data:") !== 0) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        let event;
+        try { event = JSON.parse(payload); } catch (e) { continue; }
+        if (event.blocked) return { blocked: true };
+        if (event.error) return null;
+        if (event.delta) {
+          full += event.delta;
+          onDelta(event.delta);
+        }
+      }
+    }
+  }
+  return full.trim() ? { text: full.trim() } : null;
 }
 
 function ask(text) {
@@ -68,21 +125,48 @@ function ask(text) {
   if (!val) return;
   pushAI({ who: "me", text: val, at: Date.now() });
   refresh();
+
+  const local = localAnswer(val);
+  if (local) {
+    pushAI({ who: "bot", text: local, at: Date.now() });
+    refresh();
+    return;
+  }
+
   const host = document.getElementById("aiThread");
+  const bubble = document.createElement("div");
+  bubble.className = "ai-msg bot";
+  bubble.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
   if (host) {
-    const typing = document.createElement("div");
-    typing.className = "ai-msg bot";
-    typing.innerHTML = `<span class="typing"><i></i><i></i><i></i></span>`;
-    host.appendChild(typing);
+    host.appendChild(bubble);
     host.scrollTop = host.scrollHeight;
   }
+
+  let written = false;
+  let shown = "";
+  const onDelta = (piece) => {
+    if (!written) {
+      written = true;
+      bubble.textContent = "";
+    }
+    shown += piece;
+    bubble.textContent = shown;
+    if (host) host.scrollTop = host.scrollHeight;
+  };
+
   const finish = (reply) => {
+    bubble.remove();
     pushAI({ who: "bot", text: reply, at: Date.now() });
     refresh();
   };
-  remoteAnswer(val)
-    .then((remote) => finish(remote || answerFor(val)))
-    .catch(() => finish(answerFor(val)));
+
+  streamAnswer(val, onDelta)
+    .then((out) => {
+      if (out && out.blocked) return finish(t("aiRefusal"));
+      if (out && out.text) return finish(out.text);
+      return finish(t("aiAnsFallback"));
+    })
+    .catch(() => finish(t("aiAnsFallback")));
 }
 
 export function bind(root) {

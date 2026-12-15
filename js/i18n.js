@@ -27,6 +27,11 @@ export function langName(code) { return (DICTS[code] || DICTS.en).name; }
 export function dirOf(code) { return (DICTS[code] || DICTS.en).dir; }
 export function intlLocale() { return INTL[lang] || "en-GB"; }
 
+export function has(key) {
+  const dict = (DICTS[lang] || DICTS.en).t;
+  return dict[key] != null;
+}
+
 export function t(key, vars) {
   const dict = (DICTS[lang] || DICTS.en).t;
   let s = dict[key];
