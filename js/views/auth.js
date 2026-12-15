@@ -84,7 +84,6 @@ async function toggleRecording() {
   const status = document.getElementById("voiceStatus");
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
     if (status) status.textContent = t("voiceUnsupported");
-    pickAudioFile();
     return;
   }
   try {
@@ -105,24 +104,9 @@ async function toggleRecording() {
   } catch (err) {
     recording = false;
     if (status) status.textContent = t("voiceDenied");
-    pickAudioFile();
   }
 }
 
-function pickAudioFile() {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = "audio/*";
-  input.addEventListener("change", () => {
-    if (input.files && input.files[0]) {
-      state.user.voice = true;
-      save();
-      toast(t("recorded"));
-      refresh();
-    }
-  });
-  input.click();
-}
 
 function submit() {
   const name = (document.getElementById("nameInput").value || "").trim();

@@ -61,6 +61,11 @@ function queueList() {
           ${q.photo_path ? `<span class="voice-chip">${icon("image", "ic-sm")}${esc(t("adminPhoto"))}</span>` : ""}
           ${q.pledge ? `<span class="voice-chip">${icon("check", "ic-sm")}${esc(t("adminPledge"))}</span>` : ""}
         </div>
+        ${q.audio_path ? `<div style="margin-top:8px;">
+          <div class="tiny">${esc(t("adminAudio"))}</div>
+          <audio controls preload="none" data-audio="${esc(q.audio_path)}" style="width:100%;max-width:320px;margin-top:4px;"></audio>
+        </div>` : ""}
+        ${q.photo_path ? `<button class="btn btn-sm btn-outline" data-photo="${esc(q.photo_path)}" type="button" style="margin-top:8px;">${icon("image", "ic-sm")}${esc(t("adminPhotoOpen"))}</button>` : ""}
       </div>
       <div class="req-actions">
         <button class="btn btn-sm btn-primary" data-approve="${esc(q.id)}" type="button">${esc(t("approve"))}</button>
@@ -119,6 +124,23 @@ export function bind(root) {
     toast(t(approve ? "adminApproved" : "adminRejected"));
     loaded = false;
     load();
+  }));
+  /* The moderator has to hear the clip, not just see that one exists: sign a
+     short-lived URL for it, and the same for the blurred photo. Both are read
+     through the moderator's own session, so RLS decides who gets them. */
+  root.querySelectorAll("audio[data-audio]").forEach(async (el) => {
+    const sb = await client();
+    if (!sb) return;
+    const { data, error } = await sb.storage.from("verification").createSignedUrl(el.getAttribute("data-audio"), 600);
+    if (error || !data) { toast(t("adminAudioFailed")); return; }
+    el.src = data.signedUrl;
+  });
+  root.querySelectorAll("[data-photo]").forEach((b) => b.addEventListener("click", async () => {
+    const sb = await client();
+    if (!sb) return;
+    const { data, error } = await sb.storage.from("verification").createSignedUrl(b.getAttribute("data-photo"), 300);
+    if (error || !data) { toast(t("adminAudioFailed")); return; }
+    window.open(data.signedUrl, "_blank", "noopener");
   }));
   root.querySelectorAll("[data-handle]").forEach((b) => b.addEventListener("click", async () => {
     const sb = await client();

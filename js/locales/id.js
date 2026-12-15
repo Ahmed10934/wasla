@@ -13,7 +13,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   record: "Rekam klip suara", recording: "Merekam… ketuk untuk berhenti", recorded: "Klip terekam",
   recordAgain: "Rekam ulang", voiceRequired: "Verifikasi suara wajib sebelum mengirim",
   voiceDenied: "Mikrofon diblokir. Izinkan akses di pengaturan peramban.",
-  voiceUnsupported: "Peramban ini tidak bisa merekam audio. Unggah berkas audio sebagai gantinya.",
+  voiceUnsupported: "Peramban ini tidak bisa merekam audio. Buka situsnya di Chrome atau Safari pada ponsel.",
   submit: "Kirim untuk ditinjau", errName: "Tulis namamu dulu",
   demoNote: "Ini menghapus data yang tersimpan di perangkat ini.",
   pendingTitle: "Akunmu sedang ditinjau", pendingBody: "Klip suaramu sudah kami terima. Akses terbuka setelah moderator menyetujui.",
@@ -114,7 +114,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   verifPhotoHint: "Diburamkan sebelum keluar dari perangkatmu, tidak pernah tampil di profil",
   verifPhotoDenied: "Kamera tidak diizinkan",
   verifPledge: "Saya berjanji tidak menyebarkan foto atau klip orang lain tanpa izin mereka, dan saya paham hanya moderator yang melihat foto yang diburamkan.",
-  verifStorageNote: "Klip dan foto disimpan di penyimpanan privat. Hanya moderator yang bisa melihatnya.",
+  verifStorageNote: "Klip dan foto disimpan di penyimpanan privat. Hanya moderator yang bisa melihatnya. Permintaan yang ditolak langsung dihapus, dan klip yang disetujui dihapus 7 hari setelah persetujuan.",
   verifSubmit: "Kirim untuk ditinjau",
   verifSending: "Mengirim…",
   verifSent: "Permintaanmu sudah sampai ke moderator",
@@ -146,6 +146,9 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   handleMissing: "Belum ada nama pengguna",
   editIdentity: "Nama dan nama pengguna",
   nameHint: "Nama yang dilihat anggota lain",
+  adminAudio: "Klip suara",
+  adminPhotoOpen: "Buka foto diburamkan",
+  adminAudioFailed: "Berkas tidak bisa dibuka",
 } };
 
 export default LOCALE_ID;

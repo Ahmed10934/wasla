@@ -13,7 +13,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   record: "Record a voice clip", recording: "Recording… tap to stop", recorded: "Clip recorded",
   recordAgain: "Record again", voiceRequired: "Voice verification is required before you send",
   voiceDenied: "Microphone is blocked. Allow access in your browser settings.",
-  voiceUnsupported: "This browser can't record audio. Upload an audio file instead.",
+  voiceUnsupported: "This browser can't record audio. Open the site in Chrome or Safari on a phone.",
   submit: "Send for review", errName: "Please enter your first name",
   demoNote: "This clears the data stored on this device.",
   pendingTitle: "Your account is under review", pendingBody: "We received your voice clip. Access opens once a moderator approves it.",
@@ -114,7 +114,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   verifPhotoHint: "Blurred before it leaves your device, never shown on your profile",
   verifPhotoDenied: "Camera not allowed",
   verifPledge: "I promise not to share anyone else's photos or clips without their consent, and I understand a moderator alone reviews the blurred photo.",
-  verifStorageNote: "The clip and photo are stored in private storage. Only moderators can read them.",
+  verifStorageNote: "The clip and photo are kept in private storage. Only moderators can read them. A declined request is deleted right away, and an approved clip is deleted 7 days after approval.",
   verifSubmit: "Send for review",
   verifSending: "Sending…",
   verifSent: "Your request reached a moderator",
@@ -149,6 +149,9 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   handleMissing: "No username yet",
   editIdentity: "Name and username",
   nameHint: "The name other members see",
+  adminAudio: "Voice clip",
+  adminPhotoOpen: "Open blurred photo",
+  adminAudioFailed: "Could not open the file",
 } };
 
 export default LOCALE_EN;

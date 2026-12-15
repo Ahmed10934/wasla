@@ -13,7 +13,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   record: "Grabar un audio", recording: "Grabando… toca para parar", recorded: "Audio grabado",
   recordAgain: "Grabar de nuevo", voiceRequired: "La verificación por voz es obligatoria antes de enviar",
   voiceDenied: "El micrófono está bloqueado. Permite el acceso en los ajustes del navegador.",
-  voiceUnsupported: "Este navegador no puede grabar audio. Sube un archivo de audio.",
+  voiceUnsupported: "Este navegador no puede grabar audio. Abre el sitio en Chrome o Safari desde el móvil.",
   submit: "Enviar a revisión", errName: "Escribe tu nombre",
   demoNote: "Esto borra los datos guardados en este dispositivo.",
   pendingTitle: "Tu cuenta está en revisión", pendingBody: "Recibimos tu audio. El acceso se abre cuando lo aprueba una moderadora.",
@@ -114,7 +114,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   verifPhotoHint: "Se desenfoca antes de salir de tu dispositivo y nunca aparece en tu perfil",
   verifPhotoDenied: "Cámara no permitida",
   verifPledge: "Prometo no compartir fotos ni grabaciones de otras personas sin su permiso, y entiendo que solo la moderadora ve la foto desenfocada.",
-  verifStorageNote: "La grabación y la foto se guardan en un almacenamiento privado. Solo las moderadoras pueden verlas.",
+  verifStorageNote: "La grabación y la foto se guardan en un almacenamiento privado. Solo las moderadoras pueden verlas. Una solicitud rechazada se borra al momento, y una grabación aprobada se borra 7 días después de la aprobación.",
   verifSubmit: "Enviar para revisión",
   verifSending: "Enviando…",
   verifSent: "Tu solicitud llegó a la moderadora",
@@ -146,6 +146,9 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   handleMissing: "Aún no tienes usuario",
   editIdentity: "Nombre y usuario",
   nameHint: "El nombre que ven las demás",
+  adminAudio: "Clip de voz",
+  adminPhotoOpen: "Abrir la foto desenfocada",
+  adminAudioFailed: "No se pudo abrir el archivo",
 } };
 
 export default LOCALE_ES;

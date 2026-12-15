@@ -13,7 +13,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   record: "Enregistrer un message", recording: "Enregistrement… touche pour arrêter", recorded: "Message enregistré",
   recordAgain: "Réenregistrer", voiceRequired: "La vérification vocale est obligatoire avant l'envoi",
   voiceDenied: "Micro bloqué. Autorise l'accès dans les réglages du navigateur.",
-  voiceUnsupported: "Ce navigateur ne peut pas enregistrer l'audio. Envoie un fichier audio à la place.",
+  voiceUnsupported: "Ce navigateur ne peut pas enregistrer l'audio. Ouvre le site dans Chrome ou Safari sur un téléphone.",
   submit: "Envoyer pour vérification", errName: "Indique ton prénom",
   demoNote: "Cela efface les données enregistrées sur cet appareil.",
   pendingTitle: "Ton compte est en cours de vérification", pendingBody: "Nous avons reçu ton message vocal. L'accès s'ouvre après validation par la modératrice.",
@@ -114,7 +114,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   verifPhotoHint: "Floutée avant de quitter ton appareil, jamais visible sur ton profil",
   verifPhotoDenied: "Caméra non autorisée",
   verifPledge: "Je promets de ne pas partager les photos ou les enregistrements d'autres personnes sans leur accord, et je comprends que seule la modératrice voit la photo floutée.",
-  verifStorageNote: "L'enregistrement et la photo sont gardés dans un espace privé. Seules les modératrices peuvent les lire.",
+  verifStorageNote: "L'enregistrement et la photo sont gardés dans un espace privé. Seules les modératrices peuvent les lire. Une demande refusée est supprimée tout de suite, et un enregistrement validé est supprimé 7 jours après la validation.",
   verifSubmit: "Envoyer pour vérification",
   verifSending: "Envoi…",
   verifSent: "Ta demande est arrivée à la modératrice",
@@ -146,6 +146,9 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   handleMissing: "Pas encore d'identifiant",
   editIdentity: "Nom et identifiant",
   nameHint: "Le nom que voient les autres membres",
+  adminAudio: "Message vocal",
+  adminPhotoOpen: "Ouvrir la photo floutée",
+  adminAudioFailed: "Impossible d'ouvrir le fichier",
 } };
 
 export default LOCALE_FR;

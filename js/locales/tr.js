@@ -13,7 +13,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   record: "Ses kaydı al", recording: "Kaydediliyor… durdurmak için dokun", recorded: "Kayıt alındı",
   recordAgain: "Yeniden kaydet", voiceRequired: "Göndermeden önce ses doğrulaması gerekli",
   voiceDenied: "Mikrofon kapalı. Tarayıcı ayarlarından izin ver.",
-  voiceUnsupported: "Bu tarayıcı ses kaydını desteklemiyor. Bunun yerine ses dosyası yükle.",
+  voiceUnsupported: "Bu tarayıcı ses kaydını desteklemiyor. Siteyi telefonda Chrome veya Safari ile aç.",
   submit: "İncelemeye gönder", errName: "Önce adını yaz",
   demoNote: "Bu cihazda saklanan verileri siler.",
   pendingTitle: "Hesabın incelemede", pendingBody: "Ses kaydın bize ulaştı. Erişim, moderatör onayından sonra açılır.",
@@ -114,7 +114,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   verifPhotoHint: "Cihazından çıkmadan önce bulanıklaştırılır, profilinde hiç görünmez",
   verifPhotoDenied: "Kameraya izin verilmedi",
   verifPledge: "Başkalarının fotoğraflarını veya kayıtlarını izinleri olmadan paylaşmayacağıma söz veriyorum; bulanık fotoğrafı yalnızca moderatörün gördüğünü anlıyorum.",
-  verifStorageNote: "Kayıt ve fotoğraf özel depoda tutulur. Yalnızca moderatörler okuyabilir.",
+  verifStorageNote: "Kayıt ve fotoğraf özel depoda tutulur. Yalnızca moderatörler okuyabilir. Reddedilen istek hemen silinir, onaylanan kayıt onaydan 7 gün sonra silinir.",
   verifSubmit: "İncelemeye gönder",
   verifSending: "Gönderiliyor…",
   verifSent: "İsteğin moderatöre ulaştı",
@@ -146,6 +146,9 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   handleMissing: "Henüz kullanıcı adı yok",
   editIdentity: "Ad ve kullanıcı adı",
   nameHint: "Diğer üyelerin gördüğü ad",
+  adminAudio: "Ses kaydı",
+  adminPhotoOpen: "Bulanık fotoğrafı aç",
+  adminAudioFailed: "Dosya açılamadı",
 } };
 
 export default LOCALE_TR;
