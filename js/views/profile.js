@@ -148,7 +148,9 @@ function editIdentity() {
             const res = await setHandle(handle);
             if (res.error) {
               const msg = String(res.error.message || "");
-              setHint(msg.includes("handle_taken") ? t("handleTaken") : msg.includes("handle_shape") ? t("handleShape") : msg, true);
+              setHint(msg.includes("handle_taken") || msg.includes("profiles_handle_unique") || msg.includes("duplicate key")
+                ? t("handleTaken")
+                : msg.includes("handle_shape") ? t("handleShape") : msg, true);
               return;
             }
             state.user.handle = res.handle || handle;
