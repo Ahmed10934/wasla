@@ -3,7 +3,7 @@ import { t, intlLocale } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, toast, openSheet, closeSheet } from "../ui.js";
 import { state } from "../store.js";
 import { messagingOn, inbox, thread, sendMessage, startConversation, hideConversation, searchMembers,
-         threadRetention, setRetention, markRead, DEFAULT_RETENTION, RETENTION_MODES } from "../messaging.js";
+         threadRetention, setRetention, markRead, watchThread, DEFAULT_RETENTION, RETENTION_MODES } from "../messaging.js";
 
 let rows = [];        // inbox rows from member_inbox()
 let msgs = [];        // messages of the open thread
@@ -17,6 +17,8 @@ let timer = null;
 let retention = DEFAULT_RETENTION;
 let retentionLoaded = false;
 let readMarked = false;
+let unwatch = null;
+let live = false;
 
 /* ---------- formatting ---------- */
 function fmtTime(ts) {
@@ -177,6 +179,14 @@ export function bind(root) {
   const log = root.querySelector("#thread");
   if (log) log.scrollTop = log.scrollHeight;
 
+  if (open && !unwatch) {
+    const id = open.id;
+    unwatch = watchThread(id, () => load(), (status) => {
+      const next = status === "SUBSCRIBED";
+      if (next !== live) { live = next; }
+    });
+  }
+  if (!open && unwatch) { unwatch(); unwatch = null; live = false; }
   ensureTimer();
   if (open && !retentionLoaded) {
     retentionLoaded = true;
@@ -225,11 +235,12 @@ function ensureTimer() {
     const onScreen = document.getElementById("thread") || document.getElementById("inbox");
     if (!onScreen) {
       if (open && !readMarked) { readMarked = true; markRead(open.id); }
+      if (unwatch) { unwatch(); unwatch = null; live = false; }
       clearInterval(timer); timer = null; loaded = false; return;
     }
     if (document.visibilityState && document.visibilityState !== "visible") return;
     load();
-  }, 4000);
+  }, live ? 20000 : 4000);
 }
 
 async function submit(text) {

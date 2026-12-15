@@ -93,3 +93,28 @@ export async function markRead(conversationId) {
   const { error } = await sb.rpc("mark_thread_read", { thread: conversationId });
   return { error };
 }
+
+/*
+ * Live updates for one thread. Realtime is available on this project, but a
+ * connection can drop, so the screen keeps polling as a fallback and this only
+ * makes delivery faster when it is working.
+ */
+export function watchThread(conversationId, onEvent, onStatus) {
+  let channel = null;
+  let cancelled = false;
+  let sbRef = null;
+  client().then((sb) => {
+    if (!sb || cancelled) return;
+    sbRef = sb;
+    channel = sb.channel("thread-" + conversationId)
+      .on("postgres_changes",
+          { event: "*", schema: "public", table: "messages", filter: "conversation=eq." + conversationId },
+          () => onEvent())
+      .subscribe((status) => { if (onStatus) onStatus(status); });
+  });
+  return () => {
+    cancelled = true;
+    if (channel && sbRef) { try { sbRef.removeChannel(channel); } catch (e) { /* already gone */ } }
+    channel = null;
+  };
+}
