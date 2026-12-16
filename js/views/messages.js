@@ -97,9 +97,7 @@ export function threadMarkup(who, list) {
   const body = list.length
     ? list.map((m) => {
         const mine = m.sender === state.user.id;
-        return `<div class="bubble ${mine ? "me" : "them"}" dir="auto">${esc(m.body)}
-            <span class="bubble-meta">${esc(fmtTime(m.created_at))}${mine && m.pending ? " · " + esc(t("msgSending")) : ""}</span>
-          </div>`;
+        return `<div class="bubble ${mine ? "me" : "them"}" dir="auto"><span class="bubble-text">${esc(m.body)}</span><span class="bubble-meta">${esc(fmtTime(m.created_at))}${mine && m.pending ? " · " + esc(t("msgSending")) : ""}</span></div>`;
       }).join("")
     : `<div class="empty" style="margin:auto;">${icon("msg")}<p>${esc(t("msgThreadEmpty"))}</p></div>`;
   return `<div class="chat-head">

@@ -499,7 +499,16 @@ html[data-theme="dark"] .bubble.me { color: var(--ink); }
 
 /* bubbles hug their text; the theme block above sets colours, this sets width */
 .thread, .chat-wall { align-items: flex-start; }
-.bubble { width: fit-content; max-width: 75%; }
+.bubble {
+  width: fit-content; min-width: 0; max-width: 78%;
+  height: auto; min-height: 0; max-height: none;
+  padding: 10px 12px; white-space: normal;
+}
+.bubble .bubble-text { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bubble .bubble-meta {
+  display: block; margin: 2px 0 0; font-size: 10.5px; line-height: 1.35;
+  opacity: .72; white-space: nowrap;
+}
 .bubble .meta { display: inline-flex; margin-inline-start: 6px; }
 
 /* ---------------- Instagram-shaped home ---------------- */
