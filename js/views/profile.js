@@ -93,13 +93,13 @@ export function html() {
     <div class="card card-pad" style="margin-top:16px;">
       <div class="row-between" style="gap:14px;">
         <div class="grow">
-          <div class="label strong">${esc(t("privateLabel"))}</div>
+          <div class="label strong">${esc(t("privateAccount"))}</div>
           <div class="hint" id="accountTypeHint">${esc(t(isPrivate ? "accountPrivateHint" : "accountPublicHint"))}</div>
         </div>
         <label class="switch">
-          <input type="checkbox" id="privateSwitch" ${isPrivate ? "checked" : ""} aria-label="${esc(t("privateLabel"))}" />
+          <input type="checkbox" id="privateSwitch" ${isPrivate ? "checked" : ""} aria-label="${esc(t("privateAccount"))}" />
           <span class="switch-track"></span>
-          <span class="sr-only">${esc(t("privateLabel"))}</span>
+          <span class="sr-only">${esc(t("privateAccount"))}</span>
         </label>
       </div>
       <p class="tiny" style="margin-top:10px;display:flex;gap:7px;align-items:flex-start;">
