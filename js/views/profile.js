@@ -1,8 +1,9 @@
-/* Profile: identity, the privacy switches, saved/reposted/liked lists, weekly check-in. */
+/* Profile: Instagram-shaped header (avatar, stats, name, handle, bio, edit
+ * profile), the posts grid, then the privacy switches and the feedback card. */
 import { t, dirOf } from "../i18n.js";
-import { esc, icon, initials, gradientFor, toast, openSheet, refresh } from "../ui.js";
-import { state, myPostCount, setAccountType, setHideFollowing, addFeedback } from "../store.js";
-import { setHandle, saveDisplayName, backendOn } from "../backend.js";
+import { esc, icon, initials, gradientFor, toast, openSheet, refresh, go } from "../ui.js";
+import { state, myPostCount, setAccountType, setHideFollowing, addFeedback, save } from "../store.js";
+import { setHandle, saveDisplayName, saveBio, backendOn } from "../backend.js";
 
 let tab = "reposts";
 let rating = 5;
@@ -15,46 +16,62 @@ function badge() {
 
 function list() {
   const posts = state.posts.filter((p) => (tab === "saved" ? p.saved : tab === "likes" ? p.liked : p.reposted));
-  if (!posts.length) return `<div class="empty"><p>${esc(t("profileEmpty"))}</p></div>`;
+  if (!posts.length) {
+    return `<div class="empty">${icon("bookmark")}<p>${esc(t("profileEmpty"))}</p></div>`;
+  }
   return posts.map((p) => `<div class="mini-post"><strong>${esc(p.author)}</strong>
       <p dir="${dirOf(p.lang)}">${esc(p.text || "—")}</p></div>`).join("");
 }
 
 function myGrid() {
   const mine = state.posts.filter((p) => p.author === state.user.name);
-  if (!mine.length) return "";
+  if (!mine.length) {
+    return `<div class="empty" style="padding:26px 10px;">
+        ${icon("image")}
+        <p>${esc(t("profileNoPosts"))}</p>
+        <button class="btn btn-primary btn-sm" type="button" data-go-home style="margin-top:10px;">${esc(t("profileFirstPost"))}</button>
+      </div>`;
+  }
   const cells = mine.map((p) => p.media && p.media.type === "image"
     ? `<button class="grid-cell" type="button" data-grid-post="${esc(p.id)}"><img src="${esc(p.media.src)}" alt="" loading="lazy" /></button>`
     : `<button class="grid-cell grid-text" type="button" data-grid-post="${esc(p.id)}"><span dir="${dirOf(p.lang)}">${esc((p.text || "").slice(0, 120))}</span></button>`).join("");
-  return `<div class="profile-grid-wrap">
-      <div class="grid-head">${icon("image", "ic-sm")}<span>${esc(t("yourPosts"))}</span></div>
-      <div class="profile-grid">${cells}</div>
-    </div>`;
+  return `<div class="profile-grid">${cells}</div>`;
 }
 
 export function html() {
   const name = state.user.name || "—";
   const isPrivate = state.privacy.accountType === "private";
-  return `<div class="card profile-card">
-      <div class="profile-top">
-        <div class="avatar profile-avatar" aria-hidden="true" style="background-image:${gradientFor(name)}">${esc(initials(name))}</div>
-        <div class="grow">
-          <h2 class="profile-name">${esc(name)}${badge()}</h2>
-          <span class="tiny" id="profileHandle">${state.user.handle ? `<span dir="ltr" style="unicode-bidi:isolate">@${esc(state.user.handle)}</span>` : esc(t("handleMissing"))}</span>
-          <span class="tiny"> · ${esc(t(isPrivate ? "privateLabel" : "publicLabel"))} · ${esc(t("verifiedLabel"))}</span>
+  return `<div class="ig-profile">
+      <div class="ig-profile-top">
+        <div class="avatar ig-avatar" aria-hidden="true" style="background-image:${gradientFor(name)}">${esc(initials(name))}</div>
+        <div class="ig-stats">
+          <div class="ig-stat"><b>${myPostCount()}</b><span>${esc(t("publish"))}</span></div>
+          <div class="ig-stat"><b id="followersCount">0</b><span>${esc(t("followers"))}</span></div>
+          <div class="ig-stat" ${state.privacy.hideFollowing ? "hidden" : ""}><b id="followingCount">0</b><span>${esc(t("following"))}</span></div>
         </div>
-        <button class="icon-btn" id="editNameBtn" type="button" aria-label="${esc(t("editName"))}">${icon("pencil", "ic-sm")}</button>
       </div>
-      <div class="stats">
-        <div class="stat"><b id="followersCount">0</b><span>${esc(t("followers"))}</span></div>
-        <div class="stat" ${state.privacy.hideFollowing ? "hidden" : ""}><b id="followingCount">0</b><span>${esc(t("following"))}</span></div>
-        <div class="stat"><b>${myPostCount()}</b><span>${esc(t("publish"))}</span></div>
+      <div class="ig-profile-info">
+        <div class="ig-name">${esc(name)}${badge()}</div>
+        <div class="ig-handle" id="profileHandle">${state.user.handle ? `<span dir="ltr">@${esc(state.user.handle)}</span>` : esc(t("handleMissing"))}</div>
+        <p class="ig-bio" id="profileBio">${state.user.bio ? esc(state.user.bio) : `<span class="muted">${esc(t("bioEmpty"))}</span>`}</p>
+        <div class="ig-badges">
+          <span class="pill">${icon(isPrivate ? "lock" : "globe", "ic-sm")}${esc(t(isPrivate ? "privateLabel" : "publicLabel"))}</span>
+        </div>
+      </div>
+      <div class="ig-profile-actions">
+        <button class="btn btn-soft btn-block" type="button" id="editProfileBtn">${esc(t("editProfile"))}</button>
       </div>
     </div>
 
     ${myGrid()}
 
-    <div class="card card-pad" style="margin-top:14px;">
+    <div class="tabs-row" role="tablist">
+      ${[["reposts", "tabsReposts"], ["saved", "tabsSaved"], ["likes", "tabsLikes"]].map(([key, label]) => `
+        <button class="btn btn-sm ${tab === key ? "btn-soft" : "btn-outline"}" role="tab" data-tab="${key}" aria-selected="${tab === key}">${esc(t(label))}</button>`).join("")}
+    </div>
+    <div id="profileList">${list()}</div>
+
+    <div class="card card-pad" style="margin-top:16px;">
       <div class="row-between" style="gap:14px;">
         <div class="grow">
           <div class="label strong">${esc(t("accountType"))}</div>
@@ -83,12 +100,6 @@ export function html() {
       </div>
     </div>
 
-    <div class="tabs-row" role="tablist">
-      ${[["reposts", "tabsReposts"], ["saved", "tabsSaved"], ["likes", "tabsLikes"]].map(([key, label]) => `
-        <button class="btn btn-sm ${tab === key ? "btn-soft" : "btn-outline"}" role="tab" data-tab="${key}" aria-selected="${tab === key}">${esc(t(label))}</button>`).join("")}
-    </div>
-    <div id="profileList">${list()}</div>
-
     <div class="card card-pad" style="margin-top:16px;">
       <h3 style="font-size:15px;">${esc(t("fbTitle"))}</h3>
       <p class="tiny" style="margin-top:4px;">${esc(t("fbBody"))}</p>
@@ -100,13 +111,12 @@ export function html() {
     </div>`;
 }
 
-function editIdentity() {
+function editProfile() {
   const wrap = document.createElement("div");
   wrap.innerHTML = `
     <div class="field">
       <label for="editNameInput">${esc(t("nameLabel"))}</label>
       <input class="input" id="editNameInput" type="text" maxlength="40" value="${esc(state.user.name)}" />
-      <p class="tiny">${esc(t("nameHint"))}</p>
     </div>
     <div class="field" style="margin-top:12px;">
       <label for="editHandleInput">${esc(t("handleLabel"))}</label>
@@ -116,15 +126,22 @@ function editIdentity() {
                value="${esc(state.user.handle || "")}" placeholder="${esc(t("handlePlaceholder"))}" />
       </div>
       <p class="tiny" id="handleHint">${esc(t("handleHint"))}</p>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label for="editBioInput">${esc(t("bioLabel"))}</label>
+      <textarea class="textarea" id="editBioInput" rows="3" maxlength="150"
+                placeholder="${esc(t("bioPlaceholder"))}">${esc(state.user.bio || "")}</textarea>
+      <p class="tiny">${esc(t("bioHint"))}</p>
     </div>`;
   openSheet({
-    title: t("editIdentity"),
+    title: t("editProfile"),
     node: wrap,
     actions: [
       { label: t("cancel"), cls: "btn-outline" },
       { label: t("save"), cls: "btn-primary", onClick: async () => {
         const name = (document.getElementById("editNameInput").value || "").trim();
         const handle = (document.getElementById("editHandleInput").value || "").trim().replace(/^@+/, "");
+        const bio = (document.getElementById("editBioInput").value || "").trim();
         const hint = document.getElementById("handleHint");
         const setHint = (msg, bad) => {
           if (!hint) return;
@@ -133,11 +150,7 @@ function editIdentity() {
         };
 
         if (!name) { setHint(t("errName"), true); return; }
-
-        if (handle && !/^[A-Za-z0-9_\u0600-\u06FF]{3,20}$/.test(handle)) {
-          setHint(t("handleShape"), true);
-          return;
-        }
+        if (handle && !/^[A-Za-z0-9_\u0600-\u06FF]{3,20}$/.test(handle)) { setHint(t("handleShape"), true); return; }
 
         if (backendOn()) {
           if (name !== state.user.name) {
@@ -155,11 +168,17 @@ function editIdentity() {
             }
             state.user.handle = res.handle || handle;
           }
+          if (bio !== (state.user.bio || "")) {
+            const res = await saveBio(bio);
+            if (res.error) { setHint(res.error.message, true); return; }
+          }
         } else if (handle) {
           state.user.handle = handle;
         }
 
         state.user.name = name;
+        state.user.bio = bio;
+        save();
         toast(t("toastSaved"));
         refresh();
       } }
@@ -168,7 +187,9 @@ function editIdentity() {
 }
 
 export function bind(root) {
-  root.querySelector("#editNameBtn").addEventListener("click", editIdentity);
+  root.querySelector("#editProfileBtn").addEventListener("click", editProfile);
+  const toHome = root.querySelector("[data-go-home]");
+  if (toHome) toHome.addEventListener("click", () => go("home"));
 
   root.querySelector("#privateSwitch").addEventListener("change", (e) => {
     const goingPublic = !e.target.checked;

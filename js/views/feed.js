@@ -1,6 +1,6 @@
 /* Home: stories, composer with an explicit audience, and the post list. */
 import { t, dirOf, intlLocale } from "../i18n.js";
-import { esc, icon, uid, initials, gradientFor, toast, openSheet, refresh } from "../ui.js";
+import { esc, icon, uid, initials, gradientFor, toast, openSheet, refresh, go } from "../ui.js";
 import {
   state, AUDIENCES, AUD_KEY, visiblePosts, addPost, addStory, markStorySeen,
   togglePostFlag, addComment, deletePost, save
@@ -118,6 +118,8 @@ export function html() {
     : `<div class="empty">${icon("spark")}<p>${esc(t("feedEmpty"))}</p></div>`;
   return `<div class="ig-topbar">
       <span class="ig-brand">${esc(t("brandName"))}</span>
+      <span class="grow"></span>
+      <button class="icon-btn" type="button" id="openPeople" aria-label="${esc(t("friendsTitle"))}">${icon("users", "ic-sm")}</button>
     </div>
     ${storiesStrip()}
     ${composer()}
@@ -303,6 +305,8 @@ function confirmDelete(post) {
 }
 
 export function bind(root) {
+  const people = root.querySelector("#openPeople");
+  if (people) people.addEventListener("click", () => go("people"));
   const input = root.querySelector("#composerInput");
   input.addEventListener("input", (e) => {
     draft = e.target.value;

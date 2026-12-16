@@ -7,6 +7,7 @@ import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
 import * as updatesView from "./views/updates.js";
+import * as peopleView from "./views/people.js";
 import * as messagesView from "./views/messages.js";
 import * as assistantView from "./views/assistant.js";
 import * as profileView from "./views/profile.js";
@@ -18,6 +19,7 @@ const VIEWS = {
   pending: pendingView,
   home: feedView,
   updates: updatesView,
+  people: peopleView,
   messages: messagesView,
   assistant: assistantView,
   profile: profileView,
@@ -203,6 +205,7 @@ async function syncSession() {
     state.user.method = "google";
     state.user.name = (profile && profile.display_name) || meta.full_name || meta.name || (session.user.email || "").split("@")[0];
     state.user.handle = (profile && profile.handle) || "";
+    state.user.bio = (profile && profile.bio) || "";
     state.user.status = (profile && profile.status) || "pending";
     state.privacy.accountType = (profile && profile.visibility) || "private";
     const ver = await myVerification(session);

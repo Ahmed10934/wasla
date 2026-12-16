@@ -21,7 +21,7 @@ export function freshState() {
     lang: null,
     theme: "system",
     accent: "rose",
-    user: { name: "", handle: "", status: "guest", method: null, voice: false, moderator: false },
+    user: { name: "", handle: "", bio: "", status: "guest", method: null, voice: false, moderator: false },
     privacy: { accountType: "private", hideFollowing: false },
     posts: [],
     stories: [],
