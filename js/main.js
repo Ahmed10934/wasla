@@ -7,6 +7,8 @@ import { startLastSeen } from "./last-seen.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
+import * as exploreView from "./views/explore.js";
+import * as activityView from "./views/notifications.js";
 import * as updatesView from "./views/updates.js";
 import * as peopleView from "./views/people.js";
 import * as messagesView from "./views/messages.js";
@@ -19,6 +21,8 @@ const VIEWS = {
   auth: authView,
   pending: pendingView,
   home: feedView,
+  explore: exploreView,
+  notifications: activityView,
   updates: updatesView,
   people: peopleView,
   messages: messagesView,
@@ -238,6 +242,8 @@ async function boot() {
     refresh();
   });
   document.getElementById("langBtn").addEventListener("click", openLangSheet);
+  document.getElementById("exploreBtn")?.addEventListener("click", () => navigate(state.user.name ? "explore" : "auth"));
+  document.getElementById("activityBtn")?.addEventListener("click", () => navigate(state.user.name ? "notifications" : "auth"));
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
   document.getElementById("scrim").addEventListener("click", (e) => { if (e.target.id === "scrim") closeSheet(); });
   document.getElementById("adminBtn").addEventListener("click", () => {

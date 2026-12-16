@@ -24,6 +24,16 @@ let feedTimer = null;
 let feedUnwatch = null;
 let feedLive = false;
 let lastFeedKey = "";
+let feedTab = "forYou";
+const extraPosts = new Map();
+
+export function rememberPost(post) {
+  if (post && post.id) extraPosts.set(post.id, post);
+}
+
+function findPost(id) {
+  return state.posts.find((p) => p.id === id) || extraPosts.get(id) || null;
+}
 
 function dbOn() { return feedOn() && Boolean(state.user.id); }
 
@@ -36,7 +46,7 @@ async function syncFeed() {
   if (!dbOn() || feedLoading) return;
   feedLoading = true;
   try {
-    const res = await loadFeed();
+    const res = await loadFeed(feedTab);
     if (res.error) {
       if (!state.posts.length) toast(t("feedSyncFailed"));
     } else {
@@ -134,7 +144,7 @@ function composer() {
 }
 
 /* ---------- posts ---------- */
-function postCard(post) {
+export function postCard(post) {
   const audience = post.audience || "followers";
   const audPill = `<span class="pill ${audience === "public" ? "pill-accent" : ""}">${audience === "public" ? "" : icon("lock", "")}${esc(t(AUD_KEY[audience]))}</span>`;
   const media = post.media
@@ -194,13 +204,17 @@ export function html() {
   const posts = dbOn() ? state.posts : visiblePosts();
   const list = posts.length
     ? posts.map(postCard).join("")
-    : `<div class="empty">${icon("spark")}<p>${esc(t("feedEmpty"))}</p></div>`;
+    : `<div class="empty">${icon("spark")}<p>${esc(feedTab === "following" ? t("feedFollowingEmpty") : t("feedEmpty"))}</p></div>`;
   return `<div class="ig-topbar">
       <span class="ig-brand">${esc(t("brandName"))}</span>
       <span class="grow"></span>
       <button class="icon-btn" type="button" id="openPeople" aria-label="${esc(t("friendsTitle"))}">${icon("users", "ic-sm")}</button>
     </div>
     ${storiesStrip()}
+    <div class="feed-tabs" role="tablist">
+      <button class="feed-tab ${feedTab === "following" ? "is-on" : ""}" type="button" role="tab" data-feedtab="following" aria-selected="${feedTab === "following"}">${esc(t("feedTabFollowing"))}</button>
+      <button class="feed-tab ${feedTab === "forYou" ? "is-on" : ""}" type="button" role="tab" data-feedtab="forYou" aria-selected="${feedTab === "forYou"}">${esc(t("feedTabForYou"))}</button>
+    </div>
     ${composer()}
     <div id="posts">${list}</div>`;
 }
@@ -434,8 +448,26 @@ export function bind(root) {
   const remove = root.querySelector("#removeMedia");
   if (remove) remove.addEventListener("click", () => { pendingMedia = null; refresh(); });
 
-  if (root.dataset.feedDelegated !== "1") {
-    root.dataset.feedDelegated = "1";
+  root.querySelectorAll("[data-feedtab]").forEach((b) => b.addEventListener("click", () => {
+    const next = b.getAttribute("data-feedtab");
+    if (next === feedTab) return;
+    feedTab = next;
+    lastFeedKey = "";
+    state.posts = [];
+    refresh();
+    syncFeed();
+  }));
+
+  bindPostActions(root);
+
+  ensureFeed();
+}
+
+/* The same post actions are used on the home feed and on a post opened from
+ * search or explore, so they are bound once per root. */
+export function bindPostActions(root) {
+  if (root.dataset.postActions === "1") return;
+  root.dataset.postActions = "1";
   root.addEventListener("click", (e) => {
     const storyBtn = e.target.closest("[data-story]");
     if (storyBtn) {
@@ -447,7 +479,7 @@ export function bind(root) {
     if (!actBtn) return;
     const card = e.target.closest("[data-post]");
     if (!card) return;
-    const post = state.posts.find((p) => p.id === card.getAttribute("data-post"));
+    const post = findPost(card.getAttribute("data-post"));
     if (!post) return;
     const act = actBtn.getAttribute("data-act");
     if (act === "like") { setFlag(post, "liked"); }
@@ -470,13 +502,10 @@ export function bind(root) {
     if (!card) return;
     const field = form.querySelector("input");
     if (!field.value.trim()) return;
-    const target = state.posts.find((p) => p.id === card.getAttribute("data-post"));
+    const target = findPost(card.getAttribute("data-post"));
     if (!target) return;
     const body = field.value;
     field.value = "";
     submitComment(target, body);
   });
-  }
-
-  ensureFeed();
 }

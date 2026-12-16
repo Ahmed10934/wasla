@@ -55,6 +55,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   msgBack: "رجوع", msgDelete: "حذف المحادثة",
   msgDeleteHint: "المحادثة بتختفي من عندك بس، ولو وصلت رسالة جديدة بترجع تاني.",
   msgDeleted: "المحادثة اتشالت", msgSending: "بيتبعت…",
+  feedTabFollowing: "المتابَعون", feedTabForYou: "لكِ", feedFollowingEmpty: "لسه مش متابعة حد. لما تتابعي حد، منشوراته هتظهر هنا.", searchPlaceholder: "ابحثي عن حساب أو هاشتاج", searchAccounts: "حسابات", searchHashtags: "هاشتاجات", searchPosts: "منشورات", searchEmpty: "مفيش نتايج", exploreEmpty: "لسه مفيش منشورات", exploreLoading: "بتحمّل…", exploreOffline: "الاستكشاف محتاج اتصال بالسيرفر", searchPostTitle: "منشور", profileSoon: "صفحة العضو الكاملة في التحديث الجاي", actTitle: "الإشعارات", actLiked: "عملت لايك على منشورك", actCommented: "علّقت على منشورك", actFollowed: "بدأت تتابعك", actEmpty: "مفيش إشعارات لسه", actEmptyHint: "اللايكات والتعليقات والمتابعات هتظهر هنا.", actRefresh: "تحديث", 
   seenNow: "متصل الآن", lastSeenLabel: "آخر ظهور",
   feedSyncFailed: "مش قادر أوصل للسيرفر. جرّب تاني.",
   msgSendFailed: "الرسالة مبعتتش. جرّب تاني.",

@@ -55,6 +55,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   msgBack: "Back", msgDelete: "Delete conversation",
   msgDeleteHint: "It disappears only for you. A new message brings it back.",
   msgDeleted: "Conversation deleted", msgSending: "sending…",
+  feedTabFollowing: "Following", feedTabForYou: "For you", feedFollowingEmpty: "You are not following anyone yet. When you do, their posts show up here.", searchPlaceholder: "Search accounts or hashtags", searchAccounts: "Accounts", searchHashtags: "Hashtags", searchPosts: "Posts", searchEmpty: "No results", exploreEmpty: "No posts yet", exploreLoading: "Loading…", exploreOffline: "Explore needs a connection", searchPostTitle: "Post", profileSoon: "Full member profiles arrive in the next update", actTitle: "Activity", actLiked: "liked your post", actCommented: "commented on your post", actFollowed: "started following you", actEmpty: "No activity yet", actEmptyHint: "Likes, comments and follows land here.", actRefresh: "Refresh", 
   seenNow: "Active now", lastSeenLabel: "Last seen",
   feedSyncFailed: "Could not reach the server. Try again.",
   msgSendFailed: "Message not sent. Try again.",

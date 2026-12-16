@@ -28,16 +28,31 @@ function groupByPost(result) {
 }
 
 /* ---------- read ---------- */
-export async function loadFeed() {
+export async function followingIds() {
+  const sb = await client();
+  if (!sb) return [];
+  const me = await meId(sb);
+  if (!me) return [];
+  const { data } = await sb.from("follows").select("followee").eq("follower", me).eq("status", "accepted");
+  return (data || []).map((r) => r.followee);
+}
+
+export async function loadFeed(scope) {
   const sb = await client();
   if (!sb) return { posts: [], error: new Error("offline") };
   const me = await meId(sb);
 
-  const { data: rows, error } = await sb
+  let query = sb
     .from("posts")
     .select("id, author, body, media_path, media_type, audience, created_at")
     .order("created_at", { ascending: false })
     .limit(60);
+  if (scope === "following") {
+    const ids = await followingIds();
+    if (!ids.length) return { posts: [], me, error: null, empty: "following" };
+    query = query.in("author", ids);
+  }
+  const { data: rows, error } = await query;
   if (error) return { posts: [], error };
   if (!rows || !rows.length) return { posts: [], me, error: null };
 
@@ -201,4 +216,94 @@ export function watchFeed(onEvent, onStatus) {
     if (channel && sbRef) { try { sbRef.removeChannel(channel); } catch (e) { /* already gone */ } }
     channel = null;
   };
+}
+
+/* ---------- search: accounts and hashtags ---------- */
+export async function searchAll(term) {
+  const sb = await client();
+  if (!sb) return { accounts: [], posts: [], error: new Error("offline") };
+  const raw = String(term || "").trim();
+  if (!raw) return { accounts: [], posts: [], error: null };
+  const me = await meId(sb);
+  const clean = raw.replace(/^#/, "");
+
+  const { data: accounts } = await sb
+    .from("profiles")
+    .select("id, display_name, handle, bio, visibility")
+    .or(`display_name.ilike.%${clean}%,handle.ilike.%${clean}%`)
+    .limit(20);
+
+  const { data: rows } = await sb
+    .from("posts")
+    .select("id, author, body, media_path, media_type, audience, created_at")
+    .ilike("body", `%${clean}%`)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  const authorIds = [...new Set((rows || []).map((p) => p.author))];
+  const { data: profs } = authorIds.length
+    ? await sb.from("profiles").select("id, display_name, handle").in("id", authorIds)
+    : { data: [] };
+  const nameOf = new Map((profs || []).map((p) => [p.id, p.display_name]));
+
+  const posts = (rows || []).map((p) => ({
+    id: p.id,
+    authorId: p.author,
+    author: nameOf.get(p.author) || "",
+    lang: null,
+    audience: p.audience,
+    at: Date.parse(p.created_at),
+    text: p.body || "",
+    media: null,
+    likes: 0, reposts: 0, liked: false, saved: false, reposted: false, comments: [],
+    db: true
+  }));
+
+  const tags = new Set();
+  for (const p of posts) {
+    for (const m of (p.text || "").match(/#[\p{L}\p{N}_]+/gu) || []) tags.add(m.slice(1));
+  }
+
+  return { accounts: accounts || [], posts, tags: [...tags], me, error: null };
+}
+
+/* ---------- notifications, read from the rows that already exist ---------- */
+export async function loadActivity() {
+  const sb = await client();
+  if (!sb) return { items: [], error: new Error("offline") };
+  const me = await meId(sb);
+  if (!me) return { items: [], error: new Error("not signed in") };
+
+  const { data: mine } = await sb.from("posts").select("id").eq("author", me).limit(60);
+  const ids = (mine || []).map((p) => p.id);
+
+  const [likes, comments, follows] = await Promise.all([
+    ids.length ? sb.from("post_likes").select("post, profile, created_at").in("post", ids).order("created_at", { ascending: false }).limit(40) : { data: [] },
+    ids.length ? sb.from("comments").select("post, author, body, created_at").in("post", ids).order("created_at", { ascending: false }).limit(40) : { data: [] },
+    sb.from("follows").select("follower, status, created_at").eq("followee", me).order("created_at", { ascending: false }).limit(40)
+  ]);
+
+  const people = new Set();
+  for (const r of likes.data || []) people.add(r.profile);
+  for (const r of comments.data || []) people.add(r.author);
+  for (const r of follows.data || []) people.add(r.follower);
+  const { data: profs } = people.size
+    ? await sb.from("profiles").select("id, display_name, handle").in("id", [...people])
+    : { data: [] };
+  const nameOf = new Map((profs || []).map((p) => [p.id, p.display_name]));
+
+  const items = [];
+  for (const r of likes.data || []) {
+    if (r.profile === me) continue;
+    items.push({ kind: "like", name: nameOf.get(r.profile) || "", at: Date.parse(r.created_at), post: r.post });
+  }
+  for (const r of comments.data || []) {
+    if (r.author === me) continue;
+    items.push({ kind: "comment", name: nameOf.get(r.author) || "", at: Date.parse(r.created_at), post: r.post, text: r.body });
+  }
+  for (const r of follows.data || []) {
+    items.push({ kind: "follow", name: nameOf.get(r.follower) || "", at: Date.parse(r.created_at), status: r.status });
+  }
+  items.sort((a, b) => b.at - a.at);
+  return { items: items.slice(0, 60), error: null };
 }
