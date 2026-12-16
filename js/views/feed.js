@@ -92,6 +92,7 @@ function postCard(post) {
         ${icon("heart")}
       </button>
       <button class="act" data-act="comment" aria-label="${esc(t("comment"))}">${icon("comment")}</button>
+      <button class="act ${post.reposted ? "is-on" : ""}" data-act="repost" aria-pressed="${post.reposted}" aria-label="${esc(t("repost"))}">${icon("repeat")}</button>
       <button class="act act-menu" data-act="share" aria-label="${esc(t("share"))}">${icon("share")}</button>
       <span class="grow"></span>
       <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
