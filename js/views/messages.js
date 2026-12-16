@@ -2,6 +2,7 @@
 import { t, intlLocale } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, toast, openSheet, closeSheet } from "../ui.js";
 import { state } from "../store.js";
+import { lastSeenOf } from "../last-seen.js";
 import { messagingOn, inbox, thread, sendMessage, startConversation, hideConversation, searchMembers,
          threadRetention, setRetention, markRead, watchThread, DEFAULT_RETENTION, RETENTION_MODES } from "../messaging.js";
 
@@ -19,6 +20,23 @@ let retentionLoaded = false;
 let readMarked = false;
 let unwatch = null;
 let live = false;
+
+/* ---------- last seen ---------- */
+function presenceText(iso) {
+  if (!iso) return "";
+  const then = Date.parse(iso);
+  if (!then) return "";
+  const mins = Math.round((Date.now() - then) / 60000);
+  if (mins <= 2) return t("seenNow");
+  let rel = "";
+  try {
+    const rtf = new Intl.RelativeTimeFormat(intlLocale(), { numeric: "auto" });
+    if (mins < 60) rel = rtf.format(-mins, "minute");
+    else if (mins < 1440) rel = rtf.format(-Math.round(mins / 60), "hour");
+    else rel = rtf.format(-Math.round(mins / 1440), "day");
+  } catch (e) { rel = ""; }
+  return (t("lastSeenLabel") + " " + rel).trim();
+}
 
 /* ---------- formatting ---------- */
 function fmtTime(ts) {
@@ -105,7 +123,7 @@ export function threadMarkup(who, list) {
       ${avatar(name)}
       <div class="grow">
         <div class="chat-name">${esc(name)}</div>
-        ${who.handle ? `<span class="thread-handle" dir="ltr">@${esc(who.handle)}</span>` : ""}
+        ${who.presence ? `<span class="chat-presence">${esc(who.presence)}</span>` : (who.handle ? `<span class="thread-handle" dir="ltr">@${esc(who.handle)}</span>` : "")}
       </div>
       <button class="icon-btn" type="button" id="threadRet" aria-label="${esc(t("retTitle"))}">${icon("clock", "ic-sm")}</button>
       <button class="icon-btn" type="button" id="threadDelete" aria-label="${esc(t("msgDelete"))}">${icon("trash", "ic-sm")}</button>
@@ -223,6 +241,13 @@ async function load() {
         const next = res.data || [];
         const key = next.map((m) => m.id).join(",");
         if (key !== lastKey) { msgs = next; lastKey = key; changed = true; }
+        /* last seen of the other side of a one-to-one thread */
+        const partner = next.find((m) => m.sender && m.sender !== state.user.id);
+        if (partner && open) {
+          const iso = await lastSeenOf(partner.sender);
+          const presence = presenceText(iso);
+          if (presence !== (open.presence || "")) { open.presence = presence; changed = true; }
+        }
       }
     } else {
       const res = await inbox();

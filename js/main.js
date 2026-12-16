@@ -3,6 +3,7 @@ import { t, setLang as setI18nLang, applyI18n, LANGS, langName } from "./i18n.js
 import { state, load, save } from "./store.js";
 import { backendOn, currentSession, myProfile, whoami, myVerification, signInWithGoogle, signInWithAdminPassword } from "./backend.js";
 import { onRender, onNavigate, refresh, go, openSheet, closeSheet, sheetOpen, esc, toast } from "./ui.js";
+import { startLastSeen } from "./last-seen.js";
 import * as authView from "./views/auth.js";
 import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
@@ -261,6 +262,7 @@ async function boot() {
   }
 
   await syncSession();
+  if (state.user.id) startLastSeen();
   let cameFromModeratorEntry = false;
   try {
     cameFromModeratorEntry = sessionStorage.getItem('wasla-admin-entry') === '1';

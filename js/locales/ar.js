@@ -55,6 +55,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   msgBack: "رجوع", msgDelete: "حذف المحادثة",
   msgDeleteHint: "المحادثة بتختفي من عندك بس، ولو وصلت رسالة جديدة بترجع تاني.",
   msgDeleted: "المحادثة اتشالت", msgSending: "بيتبعت…",
+  seenNow: "متصل الآن", lastSeenLabel: "آخر ظهور",
   feedSyncFailed: "مش قادر أوصل للسيرفر. جرّب تاني.",
   msgSendFailed: "الرسالة مبعتتش. جرّب تاني.",
   msgLoadFailed: "مش قادر أحمّل المحادثات دلوقتي.",
