@@ -72,6 +72,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   followBtn: "Suivre", followingBtn: "Abonné(e)", requestedBtn: "Demandé", followRequests: "Demandes d’abonnement", acceptBtn: "Accepter", rejectBtn: "Refuser", memberNoPosts: "Aucune publication", memberLoading: "Chargement du profil…", privateAccount: "Compte privé", postsLabel: "publications", followersLabel: "abonnés", followingLabel: "abonnements", peopleEmpty: "Personne pour le moment", followedToast: "Vous êtes abonné(e)", unfollowedToast: "Désabonné(e)", requestSentToast: "Demande envoyée", requestCancelled: "Demande annulée", requestAccepted: "Demande acceptée", requestRejected: "Demande refusée", 
   tabsPosts: "Publications", postLoading: "Chargement…", postNoComments: "Aucun commentaire.", mentionNotFound: "Compte introuvable", savedEmpty: "Rien d’enregistré", likedEmpty: "Rien d’aimé", 
   activityStatus: "Statut d’activité", activityStatusHint: "Montrer quand vous étiez actif",
+  blockBtn: "Bloquer", unblockBtn: "Débloquer", blockedNote: "Ce compte est bloqué : vous ne voyez ni l’un ni l’autre vos publications.", blockConfirm: "Bloquer ce compte ? Vous ne verrez plus vos publications respectives.", blockedToast: "Bloqué", unblockedToast: "Débloqué", blockedTitle: "Comptes bloqués", blockedEmpty: "Aucun compte bloqué", 
   seenNow: "En ligne", lastSeenLabel: "Vu(e)",
   feedSyncFailed: "Impossible de joindre le serveur. Réessayez.",
   toastPublished: "Publié",

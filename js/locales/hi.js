@@ -72,6 +72,7 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   followBtn: "फ़ॉलो करें", followingBtn: "फ़ॉलो कर रहे हैं", requestedBtn: "अनुरोध भेजा", followRequests: "फ़ॉलो अनुरोध", acceptBtn: "स्वीकार", rejectBtn: "अस्वीकार", memberNoPosts: "अभी कोई पोस्ट नहीं", memberLoading: "प्रोफ़ाइल लोड हो रही है…", privateAccount: "निजी खाता", postsLabel: "पोस्ट", followersLabel: "फ़ॉलोअर", followingLabel: "फ़ॉलोइंग", peopleEmpty: "यहाँ अभी कोई नहीं", followedToast: "अब आप फ़ॉलो कर रहे हैं", unfollowedToast: "फ़ॉलो हटा दिया", requestSentToast: "फ़ॉलो अनुरोध भेजा", requestCancelled: "अनुरोध रद्द", requestAccepted: "अनुरोध स्वीकार", requestRejected: "अनुरोध अस्वीकार", 
   tabsPosts: "पोस्ट", postLoading: "लोड हो रहा है…", postNoComments: "अभी कोई टिप्पणी नहीं।", mentionNotFound: "वह खाता नहीं मिला", savedEmpty: "अभी कुछ सहेजा नहीं", likedEmpty: "अभी कुछ पसंद नहीं", 
   activityStatus: "गतिविधि स्थिति", activityStatusHint: "दिखाएँ कि आप कब सक्रिय थे",
+  blockBtn: "ब्लॉक करें", unblockBtn: "अनब्लॉक करें", blockedNote: "यह खाता ब्लॉक है: आप दोनों एक-दूसरे की पोस्ट नहीं देख सकते।", blockConfirm: "यह खाता ब्लॉक करें? आप दोनों एक-दूसरे की पोस्ट नहीं देख पाएँगे।", blockedToast: "ब्लॉक किया", unblockedToast: "अनब्लॉक किया", blockedTitle: "ब्लॉक किए गए खाते", blockedEmpty: "कोई ब्लॉक किया खाता नहीं", 
   seenNow: "अभी सक्रिय", lastSeenLabel: "अंतिम बार देखा",
   feedSyncFailed: "सर्वर से कनेक्ट नहीं हो पाया। फिर कोशिश करें।",
   toastPublished: "पोस्ट हो गया",

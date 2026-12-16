@@ -60,6 +60,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   followBtn: "Follow", followingBtn: "Following", requestedBtn: "Requested", followRequests: "Follow requests", acceptBtn: "Accept", rejectBtn: "Decline", memberNoPosts: "No posts yet", memberLoading: "Loading profile…", privateAccount: "Private account", postsLabel: "posts", followersLabel: "followers", followingLabel: "following", followedToast: "You follow them now", unfollowedToast: "Unfollowed", requestSentToast: "Follow request sent", requestCancelled: "Request cancelled", requestAccepted: "Request accepted", requestRejected: "Request declined", 
   tabsPosts: "Posts", postLoading: "Loading post…", postNoComments: "No comments yet.", mentionNotFound: "That account was not found", savedEmpty: "Nothing saved yet", likedEmpty: "Nothing liked yet", 
   activityStatus: "Activity status", activityStatusHint: "Let others see when you were last active",
+  blockBtn: "Block", unblockBtn: "Unblock", blockedNote: "This account is blocked: neither of you can see the other’s posts.", blockConfirm: "Block this account? Neither of you will see the other’s posts or profile.", blockedToast: "Blocked", unblockedToast: "Unblocked", blockedTitle: "Blocked accounts", blockedEmpty: "No blocked accounts", 
   seenNow: "Active now", lastSeenLabel: "Last seen",
   feedSyncFailed: "Could not reach the server. Try again.",
   msgSendFailed: "Message not sent. Try again.",

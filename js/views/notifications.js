@@ -4,13 +4,15 @@ import { t, intlLocale } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, go } from "../ui.js";
 import { openMember } from "./member.js";
 import { feedOn } from "../feed-data.js";
-import { loadActivity } from "../feed-data.js";
+import { loadActivity, watchActivity } from "../feed-data.js";
 
 let items = [];
 let loaded = false;
 let loading = false;
 let failure = "";
 let timer = null;
+let unwatch = null;
+let live = false;
 
 function fmtWhen(ts) {
   if (!ts) return "";
@@ -80,11 +82,18 @@ export function bind(root) {
   }
   root.querySelector("#actRefresh")?.addEventListener("click", () => { loaded = false; load(); });
   if (!loaded) load();
+  if (!unwatch && feedOn()) {
+    unwatch = watchActivity(() => load(), (status) => { live = status === "SUBSCRIBED"; });
+  }
+
   if (!timer) {
     timer = setInterval(() => {
-      if (!document.getElementById("actRefresh")) { clearInterval(timer); timer = null; loaded = false; return; }
+      if (!document.getElementById("actRefresh")) {
+        if (unwatch) { unwatch(); unwatch = null; live = false; }
+        clearInterval(timer); timer = null; loaded = false; return;
+      }
       if (document.visibilityState && document.visibilityState !== "visible") return;
       load();
-    }, 20000);
+    }, live ? 20000 : 6000);
   }
 }

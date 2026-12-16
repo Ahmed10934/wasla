@@ -60,6 +60,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   followBtn: "متابعة", followingBtn: "متابَعة", requestedBtn: "طلبت متابعة", followRequests: "طلبات متابعة", acceptBtn: "قبول", rejectBtn: "رفض", memberNoPosts: "مفيش منشورات لسه", memberLoading: "بتحمّل الملف…", privateAccount: "حساب خاص", postsLabel: "منشور", followersLabel: "متابِعة", followingLabel: "متابَعين", followedToast: "بقيتي بتتابعيها", unfollowedToast: "ألغيتي المتابعة", requestSentToast: "طلب المتابعة اتبعت", requestCancelled: "طلب المتابعة اتلغى", requestAccepted: "اتقبلت المتابعة", requestRejected: "الطلب اترفض", 
   tabsPosts: "منشورات", postLoading: "بتحمّل المنشور…", postNoComments: "مفيش تعليقات لسه.", mentionNotFound: "الحساب ده مش موجود", savedEmpty: "مفيش منشورات محفوظة", likedEmpty: "مفيش منشورات عملتي لها لايك", 
   activityStatus: "حالة النشاط", activityStatusHint: "بيّني آخر ظهور ليكي للآخرين",
+  blockBtn: "حظر", unblockBtn: "إلغاء الحظر", blockedNote: "الحساب ده محظور: مش هيشوف منشوراتك ولا هتشوف منشوراته.", blockConfirm: "تحظري الحساب ده؟ مش هيقدر يشوف حاجة منك ولا تشوفي حاجة منه.", blockedToast: "اتحظر", unblockedToast: "اتلغى الحظر", blockedTitle: "الحسابات المحظورة", blockedEmpty: "مفيش حسابات محظورة", 
   seenNow: "متصل الآن", lastSeenLabel: "آخر ظهور",
   feedSyncFailed: "مش قادر أوصل للسيرفر. جرّب تاني.",
   msgSendFailed: "الرسالة مبعتتش. جرّب تاني.",

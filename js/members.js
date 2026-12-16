@@ -133,3 +133,44 @@ export async function respondRequest(followerId, accept) {
   const { error } = await sb.from("follows").delete().eq("follower", followerId).eq("followee", me);
   return { error };
 }
+
+/* ---------- blocking ---------- */
+export async function blockMember(id) {
+  const sb = await client();
+  if (!sb) return { error: new Error("offline") };
+  const me = await meId(sb);
+  if (!me) return { error: new Error("not signed in") };
+  const { error } = await sb.from("blocks").insert({ blocker: me, blocked: id });
+  return { error };
+}
+
+export async function unblockMember(id) {
+  const sb = await client();
+  if (!sb) return { error: new Error("offline") };
+  const me = await meId(sb);
+  if (!me) return { error: new Error("not signed in") };
+  const { error } = await sb.from("blocks").delete().eq("blocker", me).eq("blocked", id);
+  return { error };
+}
+
+export async function blockedMembers() {
+  const sb = await client();
+  if (!sb) return { people: [], error: new Error("offline") };
+  /* the names come from a security definer function, because a blocked account
+     is no longer readable through the profiles table */
+  const { data, error } = await sb.rpc("my_blocked");
+  if (error) return { people: [], error };
+  return {
+    people: (data || []).map((r) => ({ id: r.id, name: r.display_name || "", handle: r.handle || "" })),
+    error: null
+  };
+}
+
+export async function isBlockedByMe(id) {
+  const sb = await client();
+  if (!sb) return false;
+  const me = await meId(sb);
+  if (!me) return false;
+  const { data } = await sb.from("blocks").select("blocked").eq("blocker", me).eq("blocked", id).maybeSingle();
+  return Boolean(data);
+}

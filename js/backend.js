@@ -44,7 +44,14 @@ export async function currentSession() {
   const sb = await client();
   if (!sb) return null;
   const { data } = await sb.auth.getSession();
-  return data && data.session ? data.session : null;
+  const session = data && data.session ? data.session : null;
+  /* Realtime carries the member's token so row-level security can decide which
+   * changes reach this screen. A restored session does not fire the sign-in
+   * event that would set it, so it is set here on every boot. */
+  if (session && sb.realtime && typeof sb.realtime.setAuth === "function") {
+    try { sb.realtime.setAuth(session.access_token); } catch (e) { /* older client */ }
+  }
+  return session;
 }
 
 export async function myProfile(session) {

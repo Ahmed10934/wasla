@@ -202,10 +202,15 @@ export function watchFeed(onEvent, onStatus) {
   let channel = null;
   let cancelled = false;
   let sbRef = null;
-  client().then((sb) => {
+  client().then(async (sb) => {
     if (!sb || cancelled) return;
     sbRef = sb;
-    channel = sb.channel("feed");
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && sb.realtime && sb.realtime.setAuth) sb.realtime.setAuth(data.session.access_token);
+    } catch (e) { /* older client */ }
+    if (cancelled) return;
+    channel = sb.channel("feed-" + Date.now());
     for (const table of ["posts", "comments", "post_likes", "post_saves", "post_reposts"]) {
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => onEvent());
     }
@@ -405,4 +410,32 @@ export async function memberByHandle(handle) {
   if (!sb || !handle) return null;
   const { data } = await sb.from("profiles").select("id").eq("handle", String(handle).replace(/^@/, "")).maybeSingle();
   return data ? data.id : null;
+}
+
+/* Activity updates live: a like, comment or follow aimed at me wakes the screen. */
+export function watchActivity(onEvent, onStatus) {
+  let channel = null;
+  let cancelled = false;
+  let sbRef = null;
+  client().then(async (sb) => {
+    if (!sb || cancelled) return;
+    sbRef = sb;
+    /* the socket needs the member's token before the channel subscribes, or
+       row-level security drops every change on the way out */
+    try {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session && sb.realtime && sb.realtime.setAuth) sb.realtime.setAuth(data.session.access_token);
+    } catch (e) { /* older client */ }
+    if (cancelled) return;
+    channel = sb.channel("activity-" + Date.now());
+    for (const table of ["post_likes", "comments", "follows"]) {
+      channel = channel.on("postgres_changes", { event: "*", schema: "public", table }, () => onEvent());
+    }
+    channel.subscribe((status) => { if (onStatus) onStatus(status); });
+  });
+  return () => {
+    cancelled = true;
+    if (channel && sbRef) { try { sbRef.removeChannel(channel); } catch (e) { /* gone */ } }
+    channel = null;
+  };
 }

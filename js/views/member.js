@@ -3,13 +3,14 @@
 import { t, intlLocale } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, openSheet, toast, go } from "../ui.js";
 import { state } from "../store.js";
-import { membersOn, memberProfile, memberPosts, memberFollows, follow, unfollow, pendingRequests, respondRequest } from "../members.js";
+import { membersOn, memberProfile, memberPosts, memberFollows, follow, unfollow, pendingRequests, respondRequest, blockMember, unblockMember, isBlockedByMe } from "../members.js";
 import { openPost as openPostScreen } from "./post.js";
 
 let targetId = null;
 let profile = null;
 let counts = { followers: 0, following: 0, posts: 0 };
 let edge = null;
+let blocked = false;
 let posts = [];
 let requests = [];
 let loading = false;
@@ -47,6 +48,13 @@ function followButton() {
     return `<button class="btn btn-outline btn-sm" type="button" data-follow="cancel">${esc(t("requestedBtn"))}</button>`;
   }
   return `<button class="btn btn-primary btn-sm" type="button" data-follow="add">${esc(t("followBtn"))}</button>`;
+}
+
+function blockButton() {
+  if (!profile || targetId === state.user.id) return "";
+  return blocked
+    ? `<button class="btn btn-outline btn-sm" type="button" data-block="remove">${esc(t("unblockBtn"))}</button>`
+    : `<button class="btn btn-ghost btn-sm" type="button" data-block="add">${esc(t("blockBtn"))}</button>`;
 }
 
 function requestsCard() {
@@ -100,7 +108,8 @@ export function html() {
       <button type="button" data-follows="following"><strong>${esc(fmtCount(counts.following))}</strong> ${esc(t("followingLabel"))}</button>
     </div>
     ${profile.bio ? `<p class="member-bio" dir="auto">${esc(profile.bio)}</p>` : ""}
-    <div class="member-actions">${followButton()}</div>
+    <div class="member-actions">${blocked ? "" : followButton()}${blockButton()}</div>
+    ${blocked ? `<p class="tiny" style="margin:-8px 2px 14px;">${esc(t("blockedNote"))}</p>` : ""}
     ${failure ? `<p class="tiny" style="margin:6px 2px;">${esc(failure)}</p>` : ""}
     ${mine ? requestsCard() : ""}
     ${grid()}`;
@@ -114,6 +123,7 @@ async function load() {
   profile = res.profile;
   counts = res.counts;
   edge = res.edge;
+  blocked = targetId === state.user.id ? false : await isBlockedByMe(targetId);
   const postsRes = await memberPosts(targetId);
   if (!postsRes.error) posts = postsRes.posts;
   if (targetId === state.user.id) {
@@ -165,6 +175,19 @@ export function bind(root) {
     root.addEventListener("click", async (e) => {
       const followBtn = e.target.closest("[data-follow]");
       if (followBtn) { setFollow(followBtn.getAttribute("data-follow")); return; }
+
+      const blockBtn = e.target.closest("[data-block]");
+      if (blockBtn) {
+        const adding = blockBtn.getAttribute("data-block") === "add";
+        if (adding && !window.confirm(t("blockConfirm"))) return;
+        const res = adding ? await blockMember(targetId) : await unblockMember(targetId);
+        if (res.error) { toast(t("feedSyncFailed")); return; }
+        toast(adding ? t("blockedToast") : t("unblockedToast"));
+        blocked = adding;
+        loaded = false;
+        load();
+        return;
+      }
 
       const peopleBtn = e.target.closest("[data-follows]");
       if (peopleBtn) { showPeople(peopleBtn.getAttribute("data-follows")); return; }

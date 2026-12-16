@@ -72,6 +72,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   followBtn: "Takip et", followingBtn: "Takipte", requestedBtn: "İstek gönderildi", followRequests: "Takip istekleri", acceptBtn: "Kabul et", rejectBtn: "Reddet", memberNoPosts: "Henüz gönderi yok", memberLoading: "Profil yükleniyor…", privateAccount: "Gizli hesap", postsLabel: "gönderi", followersLabel: "takipçi", followingLabel: "takip", peopleEmpty: "Burada kimse yok", followedToast: "Artık takip ediyorsun", unfollowedToast: "Takipten çıktın", requestSentToast: "Takip isteği gönderildi", requestCancelled: "İstek iptal edildi", requestAccepted: "İstek kabul edildi", requestRejected: "İstek reddedildi", 
   tabsPosts: "Gönderiler", postLoading: "Yükleniyor…", postNoComments: "Henüz yorum yok.", mentionNotFound: "Hesap bulunamadı", savedEmpty: "Henüz kaydedilen yok", likedEmpty: "Henüz beğenilen yok", 
   activityStatus: "Etkinlik durumu", activityStatusHint: "Son aktif olduğunuzu göster",
+  blockBtn: "Engelle", unblockBtn: "Engeli kaldır", blockedNote: "Bu hesap engelli: ikiniz de diğerinizin gönderilerini göremezsiniz.", blockConfirm: "Bu hesap engellensin mi? İkiniz de diğerinizin gönderilerini göremezsiniz.", blockedToast: "Engellendi", unblockedToast: "Engel kaldırıldı", blockedTitle: "Engellenen hesaplar", blockedEmpty: "Engellenen hesap yok", 
   seenNow: "Şu an aktif", lastSeenLabel: "Son görülme",
   feedSyncFailed: "Sunucuya ulaşılamadı. Tekrar dene.",
   toastPublished: "Paylaşıldı",

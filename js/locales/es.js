@@ -72,6 +72,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   followBtn: "Seguir", followingBtn: "Siguiendo", requestedBtn: "Solicitado", followRequests: "Solicitudes", acceptBtn: "Aceptar", rejectBtn: "Rechazar", memberNoPosts: "Aún no hay publicaciones", memberLoading: "Cargando perfil…", privateAccount: "Cuenta privada", postsLabel: "publicaciones", followersLabel: "seguidores", followingLabel: "siguiendo", peopleEmpty: "Nadie por aquí", followedToast: "Ahora la sigues", unfollowedToast: "Dejaste de seguirla", requestSentToast: "Solicitud enviada", requestCancelled: "Solicitud cancelada", requestAccepted: "Solicitud aceptada", requestRejected: "Solicitud rechazada", 
   tabsPosts: "Publicaciones", postLoading: "Cargando…", postNoComments: "Aún no hay comentarios.", mentionNotFound: "Esa cuenta no existe", savedEmpty: "Nada guardado", likedEmpty: "Nada te gusta aún", 
   activityStatus: "Estado de actividad", activityStatusHint: "Mostrar cuándo estuvo activa",
+  blockBtn: "Bloquear", unblockBtn: "Desbloquear", blockedNote: "Esta cuenta está bloqueada: ninguna de las dos ve las publicaciones de la otra.", blockConfirm: "¿Bloquear esta cuenta? Ninguna verá las publicaciones de la otra.", blockedToast: "Bloqueada", unblockedToast: "Desbloqueada", blockedTitle: "Cuentas bloqueadas", blockedEmpty: "Sin cuentas bloqueadas", 
   seenNow: "En línea", lastSeenLabel: "Visto",
   feedSyncFailed: "No se pudo conectar al servidor. Inténtalo de nuevo.",
   toastPublished: "Publicado",
