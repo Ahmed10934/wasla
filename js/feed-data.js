@@ -33,7 +33,7 @@ export async function followingIds() {
   if (!sb) return [];
   const me = await meId(sb);
   if (!me) return [];
-  const { data } = await sb.from("follows").select("followee").eq("follower", me).eq("status", "accepted");
+  const { data } = await sb.from("follows").select("followee").eq("follower", me).eq("state", "accepted");
   return (data || []).map((r) => r.followee);
 }
 
@@ -280,7 +280,7 @@ export async function loadActivity() {
   const [likes, comments, follows] = await Promise.all([
     ids.length ? sb.from("post_likes").select("post, profile, created_at").in("post", ids).order("created_at", { ascending: false }).limit(40) : { data: [] },
     ids.length ? sb.from("comments").select("post, author, body, created_at").in("post", ids).order("created_at", { ascending: false }).limit(40) : { data: [] },
-    sb.from("follows").select("follower, status, created_at").eq("followee", me).order("created_at", { ascending: false }).limit(40)
+    sb.from("follows").select("follower, state, created_at").eq("followee", me).order("created_at", { ascending: false }).limit(40)
   ]);
 
   const people = new Set();
@@ -295,14 +295,14 @@ export async function loadActivity() {
   const items = [];
   for (const r of likes.data || []) {
     if (r.profile === me) continue;
-    items.push({ kind: "like", name: nameOf.get(r.profile) || "", at: Date.parse(r.created_at), post: r.post });
+    items.push({ kind: "like", id: r.profile, name: nameOf.get(r.profile) || "", at: Date.parse(r.created_at), post: r.post });
   }
   for (const r of comments.data || []) {
     if (r.author === me) continue;
-    items.push({ kind: "comment", name: nameOf.get(r.author) || "", at: Date.parse(r.created_at), post: r.post, text: r.body });
+    items.push({ kind: "comment", id: r.author, name: nameOf.get(r.author) || "", at: Date.parse(r.created_at), post: r.post, text: r.body });
   }
   for (const r of follows.data || []) {
-    items.push({ kind: "follow", name: nameOf.get(r.follower) || "", at: Date.parse(r.created_at), status: r.status });
+    items.push({ kind: "follow", id: r.follower, name: nameOf.get(r.follower) || "", at: Date.parse(r.created_at), state: r.state });
   }
   items.sort((a, b) => b.at - a.at);
   return { items: items.slice(0, 60), error: null };

@@ -1,7 +1,8 @@
 /* Activity: likes, comments and follows aimed at this account, read straight
  * from the rows that already exist (no separate notification table). */
 import { t, intlLocale } from "../i18n.js";
-import { esc, icon, initials, gradientFor, refresh } from "../ui.js";
+import { esc, icon, initials, gradientFor, refresh, go } from "../ui.js";
+import { openMember } from "./member.js";
 import { feedOn } from "../feed-data.js";
 import { loadActivity } from "../feed-data.js";
 
@@ -27,7 +28,7 @@ function row(item) {
   const text = item.kind === "like" ? t("actLiked")
     : item.kind === "comment" ? t("actCommented")
     : t("actFollowed");
-  return `<div class="act-row">
+  return `<div class="act-row" data-actmember="${esc(item.id || "")}">
       <span class="act-glyph act-${esc(item.kind)}">${icon(glyph, "ic-sm")}</span>
       <span class="avatar avatar-sm" style="background:${gradientFor(item.name)}">${esc(initials(item.name))}</span>
       <span class="thread-body">
@@ -66,6 +67,17 @@ async function load() {
 }
 
 export function bind(root) {
+  if (root.dataset.actDelegated !== "1") {
+    root.dataset.actDelegated = "1";
+    root.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-actmember]");
+      if (!row) return;
+      const id = row.getAttribute("data-actmember");
+      if (!id) return;
+      openMember(id);
+      go("member");
+    });
+  }
   root.querySelector("#actRefresh")?.addEventListener("click", () => { loaded = false; load(); });
   if (!loaded) load();
   if (!timer) {

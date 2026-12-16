@@ -9,6 +9,7 @@ import * as pendingView from "./views/pending.js";
 import * as feedView from "./views/feed.js";
 import * as exploreView from "./views/explore.js";
 import * as activityView from "./views/notifications.js";
+import * as memberView from "./views/member.js";
 import * as updatesView from "./views/updates.js";
 import * as peopleView from "./views/people.js";
 import * as messagesView from "./views/messages.js";
@@ -23,6 +24,7 @@ const VIEWS = {
   home: feedView,
   explore: exploreView,
   notifications: activityView,
+  member: memberView,
   updates: updatesView,
   people: peopleView,
   messages: messagesView,

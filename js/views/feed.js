@@ -6,6 +6,7 @@ import {
   togglePostFlag, addComment, deletePost, save
 } from "../store.js";
 import { CONFIG } from "../config.js";
+import { openMember } from "./member.js";
 import { feedOn, loadFeed, createPost, removePost, addComment as addCommentDb, setLike, setSave, setRepost, watchFeed } from "../feed-data.js";
 
 let draft = "";
@@ -24,6 +25,7 @@ let feedTimer = null;
 let feedUnwatch = null;
 let feedLive = false;
 let lastFeedKey = "";
+let followingNobody = false;
 let feedTab = "forYou";
 const extraPosts = new Map();
 
@@ -50,7 +52,8 @@ async function syncFeed() {
     if (res.error) {
       if (!state.posts.length) toast(t("feedSyncFailed"));
     } else {
-      const key = feedKey(res.posts);
+      followingNobody = res.empty === "following";
+      const key = feedKey(res.posts) + (followingNobody ? "|none" : "");
       if (key !== lastFeedKey) { lastFeedKey = key; state.posts = res.posts; save(); refresh(); }
     }
   } catch (e) { /* keep what is on screen */ }
@@ -137,7 +140,7 @@ function composer() {
   <div class="ig-composer-extra">
     <select class="select select-sm" id="audienceSelect" aria-label="${esc(t("audienceLabel"))}">${options}</select>
     <button class="attach-btn" id="pickCamera" type="button">${icon("camera", "ic-sm")}<span>${esc(t("takePhoto"))}</span></button>
-    <span class="tiny grow">${esc(t("mediaLocalNote"))}</span>
+    <span class="tiny grow">${esc(dbOn() ? t("mediaCloudNote") : t("mediaLocalNote"))}</span>
   </div>
   <input type="file" id="fileInput" accept="image/*,video/*" hidden />
   <input type="file" id="cameraInput" accept="image/*" capture="user" hidden />`;
@@ -164,7 +167,7 @@ export function postCard(post) {
     <div class="post-head">
       <span class="story-ring is-small"><span class="story-inner"><span class="avatar" style="background:${gradientFor(post.author)}">${esc(initials(post.author))}</span></span></span>
       <div class="grow">
-        <div class="post-author">${esc(post.author)}${mine ? ` <span class="pill pill-brand">${esc(t("youLabel"))}</span>` : ""}</div>
+        <div class="post-author" data-author="${esc(post.authorId || "")}">${esc(post.author)}${mine ? ` <span class="pill pill-brand">${esc(t("youLabel"))}</span>` : ""}</div>
         <div class="post-meta"><span>${esc(fmtTime(post.at))}</span><span>·</span>${audPill}</div>
       </div>
       ${mine ? `<button class="icon-btn" data-act="delete" aria-label="${esc(t("deletePost"))}">${icon("trash", "ic-sm")}</button>` : ""}
@@ -204,7 +207,7 @@ export function html() {
   const posts = dbOn() ? state.posts : visiblePosts();
   const list = posts.length
     ? posts.map(postCard).join("")
-    : `<div class="empty">${icon("spark")}<p>${esc(feedTab === "following" ? t("feedFollowingEmpty") : t("feedEmpty"))}</p></div>`;
+    : `<div class="empty">${icon("spark")}<p>${esc(feedTab === "following" ? (followingNobody ? t("feedFollowingEmpty") : t("feedFollowingNoPosts")) : t("feedEmpty"))}</p></div>`;
   return `<div class="ig-topbar">
       <span class="ig-brand">${esc(t("brandName"))}</span>
       <span class="grow"></span>
@@ -474,6 +477,11 @@ export function bindPostActions(root) {
       const val = storyBtn.getAttribute("data-story");
       if (val === "new") newStory(); else openStory(Number(val));
       return;
+    }
+    const authorBtn = e.target.closest(".post-author[data-author]");
+    if (authorBtn) {
+      const who = authorBtn.getAttribute("data-author");
+      if (who) { openMember(who); go("member"); return; }
     }
     const actBtn = e.target.closest("[data-act]");
     if (!actBtn) return;

@@ -1,8 +1,9 @@
 /* Explore: search for accounts and hashtags, and a grid of what the community posted. */
 import { t } from "../i18n.js";
-import { esc, icon, initials, gradientFor, refresh, openSheet } from "../ui.js";
+import { esc, icon, initials, gradientFor, refresh, openSheet, go } from "../ui.js";
 import { feedOn, searchAll, loadFeed } from "../feed-data.js";
 import { postCard, bindPostActions, rememberPost } from "./feed.js";
+import { openMember } from "./member.js";
 
 let term = "";
 let results = null;     // { accounts, posts, tags } while searching
@@ -143,18 +144,8 @@ export function bind(root) {
       }
       const accountBtn = e.target.closest("[data-exaccount]");
       if (accountBtn) {
-        const name = accountBtn.getAttribute("data-name") || "";
-        const handle = accountBtn.getAttribute("data-handle") || "";
-        const bio = accountBtn.getAttribute("data-bio") || "";
-        const wrap = document.createElement("div");
-        wrap.innerHTML = `<div class="stack" style="align-items:center;text-align:center;">
-            <span class="avatar" style="background:${gradientFor(name)};--sz:72px;font-size:24px;">${esc(initials(name))}</span>
-            <strong>${esc(name)}</strong>
-            ${handle ? `<span class="thread-handle" dir="ltr">@${esc(handle)}</span>` : ""}
-            ${bio ? `<p class="muted" dir="auto">${esc(bio)}</p>` : ""}
-            <p class="tiny">${esc(t("profileSoon"))}</p>
-          </div>`;
-        openSheet({ title: name || t("searchAccounts"), node: wrap });
+        openMember(accountBtn.getAttribute("data-exaccount"));
+        go("member");
       }
     });
   }
