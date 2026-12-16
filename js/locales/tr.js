@@ -73,6 +73,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   tabsPosts: "Gönderiler", postLoading: "Yükleniyor…", postNoComments: "Henüz yorum yok.", mentionNotFound: "Hesap bulunamadı", savedEmpty: "Henüz kaydedilen yok", likedEmpty: "Henüz beğenilen yok", 
   activityStatus: "Etkinlik durumu", activityStatusHint: "Son aktif olduğunuzu göster",
   blockBtn: "Engelle", unblockBtn: "Engeli kaldır", blockedNote: "Bu hesap engelli: ikiniz de diğerinizin gönderilerini göremezsiniz.", blockConfirm: "Bu hesap engellensin mi? İkiniz de diğerinizin gönderilerini göremezsiniz.", blockedToast: "Engellendi", unblockedToast: "Engel kaldırıldı", blockedTitle: "Engellenen hesaplar", blockedEmpty: "Engellenen hesap yok", 
+  memberUnavailable: "Bu profil kullanılamıyor.",
   seenNow: "Şu an aktif", lastSeenLabel: "Son görülme",
   feedSyncFailed: "Sunucuya ulaşılamadı. Tekrar dene.",
   toastPublished: "Paylaşıldı",

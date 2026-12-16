@@ -85,6 +85,12 @@ function grid() {
 
 export function html() {
   if (!membersOn()) return `<div class="empty">${icon("user")}<p>${esc(t("exploreOffline"))}</p></div>`;
+  if (blocked && !profile) {
+    return `<div class="card card-pad"><div class="empty">${icon("lock")}
+        <p>${esc(t("blockedNote"))}</p>
+        <button class="btn btn-outline btn-sm" type="button" data-block="remove">${esc(t("unblockBtn"))}</button>
+      </div></div>`;
+  }
   if (!profile) {
     return `<div class="card card-pad"><div class="empty">${icon("user")}
         <p>${esc(failure || (loading ? t("exploreLoading") : t("memberLoading")))}</p>
@@ -119,13 +125,25 @@ async function load() {
   if (!targetId || loading) return;
   loading = true;
   const res = await memberProfile(targetId);
-  if (res.error) { failure = t("feedSyncFailed"); loading = false; refresh(); return; }
+  if (res.error) {
+    /* a blocked account cannot be read back, so check for a block before
+       reporting the profile as unavailable */
+    const isBlocked = await isBlockedByMe(targetId);
+    if (isBlocked) { blocked = true; failure = ""; }
+    else failure = t("memberUnavailable");
+    loading = false;
+    loaded = true;
+    refresh();
+    return;
+  }
   profile = res.profile;
   counts = res.counts;
   edge = res.edge;
   blocked = targetId === state.user.id ? false : await isBlockedByMe(targetId);
-  const postsRes = await memberPosts(targetId);
-  if (!postsRes.error) posts = postsRes.posts;
+  if (!blocked) {
+    const postsRes = await memberPosts(targetId);
+    if (!postsRes.error) posts = postsRes.posts;
+  }
   if (targetId === state.user.id) {
     const req = await pendingRequests();
     if (!req.error) requests = req.requests;
@@ -184,8 +202,8 @@ export function bind(root) {
         if (res.error) { toast(t("feedSyncFailed")); return; }
         toast(adding ? t("blockedToast") : t("unblockedToast"));
         blocked = adding;
-        loaded = false;
-        load();
+        if (adding) { posts = []; refresh(); }   // keep the loaded profile, drop the grid
+        else { loaded = false; load(); }
         return;
       }
 

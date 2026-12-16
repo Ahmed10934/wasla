@@ -73,6 +73,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   tabsPosts: "Postingan", postLoading: "Memuat…", postNoComments: "Belum ada komentar.", mentionNotFound: "Akun tidak ditemukan", savedEmpty: "Belum ada yang disimpan", likedEmpty: "Belum ada yang disukai", 
   activityStatus: "Status aktivitas", activityStatusHint: "Tampilkan kapan terakhir aktif",
   blockBtn: "Blokir", unblockBtn: "Buka blokir", blockedNote: "Akun ini diblokir: kalian tidak bisa melihat postingan satu sama lain.", blockConfirm: "Blokir akun ini? Kalian tidak akan melihat postingan satu sama lain.", blockedToast: "Diblokir", unblockedToast: "Blokir dibuka", blockedTitle: "Akun diblokir", blockedEmpty: "Belum ada akun diblokir", 
+  memberUnavailable: "Profil ini tidak tersedia.",
   seenNow: "Aktif sekarang", lastSeenLabel: "Terakhir dilihat",
   feedSyncFailed: "Tidak bisa menghubungi server. Coba lagi.",
   toastPublished: "Terkirim",

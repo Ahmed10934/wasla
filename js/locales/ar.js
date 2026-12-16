@@ -61,6 +61,7 @@ const LOCALE_AR = { dir: "rtl", name: "العربية", t: {
   tabsPosts: "منشورات", postLoading: "بتحمّل المنشور…", postNoComments: "مفيش تعليقات لسه.", mentionNotFound: "الحساب ده مش موجود", savedEmpty: "مفيش منشورات محفوظة", likedEmpty: "مفيش منشورات عملتي لها لايك", 
   activityStatus: "حالة النشاط", activityStatusHint: "بيّني آخر ظهور ليكي للآخرين",
   blockBtn: "حظر", unblockBtn: "إلغاء الحظر", blockedNote: "الحساب ده محظور: مش هيشوف منشوراتك ولا هتشوف منشوراته.", blockConfirm: "تحظري الحساب ده؟ مش هيقدر يشوف حاجة منك ولا تشوفي حاجة منه.", blockedToast: "اتحظر", unblockedToast: "اتلغى الحظر", blockedTitle: "الحسابات المحظورة", blockedEmpty: "مفيش حسابات محظورة", 
+  memberUnavailable: "الملف ده مش متاح.",
   seenNow: "متصل الآن", lastSeenLabel: "آخر ظهور",
   feedSyncFailed: "مش قادر أوصل للسيرفر. جرّب تاني.",
   msgSendFailed: "الرسالة مبعتتش. جرّب تاني.",

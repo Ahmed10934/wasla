@@ -73,6 +73,7 @@ const LOCALE_ES = { dir: "ltr", name: "Español", t: {
   tabsPosts: "Publicaciones", postLoading: "Cargando…", postNoComments: "Aún no hay comentarios.", mentionNotFound: "Esa cuenta no existe", savedEmpty: "Nada guardado", likedEmpty: "Nada te gusta aún", 
   activityStatus: "Estado de actividad", activityStatusHint: "Mostrar cuándo estuvo activa",
   blockBtn: "Bloquear", unblockBtn: "Desbloquear", blockedNote: "Esta cuenta está bloqueada: ninguna de las dos ve las publicaciones de la otra.", blockConfirm: "¿Bloquear esta cuenta? Ninguna verá las publicaciones de la otra.", blockedToast: "Bloqueada", unblockedToast: "Desbloqueada", blockedTitle: "Cuentas bloqueadas", blockedEmpty: "Sin cuentas bloqueadas", 
+  memberUnavailable: "Este perfil no está disponible.",
   seenNow: "En línea", lastSeenLabel: "Visto",
   feedSyncFailed: "No se pudo conectar al servidor. Inténtalo de nuevo.",
   toastPublished: "Publicado",

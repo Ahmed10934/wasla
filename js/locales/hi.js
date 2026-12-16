@@ -73,6 +73,7 @@ const LOCALE_HI = { dir: "ltr", name: "हिन्दी", t: {
   tabsPosts: "पोस्ट", postLoading: "लोड हो रहा है…", postNoComments: "अभी कोई टिप्पणी नहीं।", mentionNotFound: "वह खाता नहीं मिला", savedEmpty: "अभी कुछ सहेजा नहीं", likedEmpty: "अभी कुछ पसंद नहीं", 
   activityStatus: "गतिविधि स्थिति", activityStatusHint: "दिखाएँ कि आप कब सक्रिय थे",
   blockBtn: "ब्लॉक करें", unblockBtn: "अनब्लॉक करें", blockedNote: "यह खाता ब्लॉक है: आप दोनों एक-दूसरे की पोस्ट नहीं देख सकते।", blockConfirm: "यह खाता ब्लॉक करें? आप दोनों एक-दूसरे की पोस्ट नहीं देख पाएँगे।", blockedToast: "ब्लॉक किया", unblockedToast: "अनब्लॉक किया", blockedTitle: "ब्लॉक किए गए खाते", blockedEmpty: "कोई ब्लॉक किया खाता नहीं", 
+  memberUnavailable: "यह प्रोफ़ाइल उपलब्ध नहीं है।",
   seenNow: "अभी सक्रिय", lastSeenLabel: "अंतिम बार देखा",
   feedSyncFailed: "सर्वर से कनेक्ट नहीं हो पाया। फिर कोशिश करें।",
   toastPublished: "पोस्ट हो गया",

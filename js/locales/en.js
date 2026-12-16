@@ -61,6 +61,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   tabsPosts: "Posts", postLoading: "Loading post…", postNoComments: "No comments yet.", mentionNotFound: "That account was not found", savedEmpty: "Nothing saved yet", likedEmpty: "Nothing liked yet", 
   activityStatus: "Activity status", activityStatusHint: "Let others see when you were last active",
   blockBtn: "Block", unblockBtn: "Unblock", blockedNote: "This account is blocked: neither of you can see the other’s posts.", blockConfirm: "Block this account? Neither of you will see the other’s posts or profile.", blockedToast: "Blocked", unblockedToast: "Unblocked", blockedTitle: "Blocked accounts", blockedEmpty: "No blocked accounts", 
+  memberUnavailable: "This profile is not available.",
   seenNow: "Active now", lastSeenLabel: "Last seen",
   feedSyncFailed: "Could not reach the server. Try again.",
   msgSendFailed: "Message not sent. Try again.",
