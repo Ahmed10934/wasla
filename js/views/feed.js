@@ -6,12 +6,85 @@ import {
   togglePostFlag, addComment, deletePost, save
 } from "../store.js";
 import { CONFIG } from "../config.js";
+import { feedOn, loadFeed, createPost, removePost, addComment as addCommentDb, setLike, setSave, setRepost, watchFeed } from "../feed-data.js";
 
 let draft = "";
 let pendingMedia = null;   // { type, src, name }
 let storyIndex = 0;
 let storyTimer = null;
 const STORY_MS = 5000;
+
+/* ---------- server-backed feed ----------
+ * When the member is signed in, posts and their comments/likes/saves/reposts
+ * come from Supabase instead of this device. Realtime makes the list update as
+ * soon as somebody else writes; the timer is the fallback when it drops. */
+let feedLoading = false;
+let feedLoaded = false;
+let feedTimer = null;
+let feedUnwatch = null;
+let feedLive = false;
+let lastFeedKey = "";
+
+function dbOn() { return feedOn() && Boolean(state.user.id); }
+
+function feedKey(posts) {
+  return posts.map((p) => [p.id, p.likes, p.liked ? 1 : 0, p.saved ? 1 : 0, p.reposted ? 1 : 0,
+    p.comments.length, p.comments.length ? p.comments[p.comments.length - 1].id : ""].join(":")).join("|");
+}
+
+async function syncFeed() {
+  if (!dbOn() || feedLoading) return;
+  feedLoading = true;
+  try {
+    const res = await loadFeed();
+    if (res.error) {
+      if (!state.posts.length) toast(t("feedSyncFailed"));
+    } else {
+      const key = feedKey(res.posts);
+      if (key !== lastFeedKey) { lastFeedKey = key; state.posts = res.posts; save(); refresh(); }
+    }
+  } catch (e) { /* keep what is on screen */ }
+  feedLoading = false;
+  feedLoaded = true;
+}
+
+function ensureFeed() {
+  if (!dbOn()) return;
+  if (!feedLoaded) syncFeed();
+  if (!feedUnwatch) feedUnwatch = watchFeed(() => syncFeed(), (status) => { feedLive = status === "SUBSCRIBED"; });
+  if (feedTimer) return;
+  feedTimer = setInterval(() => {
+    if (!document.getElementById("posts")) {
+      if (feedUnwatch) { feedUnwatch(); feedUnwatch = null; feedLive = false; }
+      clearInterval(feedTimer); feedTimer = null; feedLoaded = false; return;
+    }
+    if (document.visibilityState && document.visibilityState !== "visible") return;
+    syncFeed();
+  }, feedLive ? 20000 : 5000);
+}
+
+async function setFlag(post, flag) {
+  if (!dbOn()) { togglePostFlag(post.id, flag); refresh(); return; }
+  const next = !post[flag];
+  post[flag] = next;
+  if (flag === "liked") post.likes += next ? 1 : -1;
+  refresh();
+  const fn = flag === "liked" ? setLike : flag === "saved" ? setSave : setRepost;
+  const res = await fn(post.id, next);
+  if (res && res.error) toast(t("feedSyncFailed"));
+  lastFeedKey = "";
+  syncFeed();
+}
+
+async function submitComment(post, text) {
+  const body = String(text || "").trim();
+  if (!body) return;
+  if (!dbOn()) { addComment(post.id, body); refresh(); return; }
+  const res = await addCommentDb(post.id, body);
+  if (res && res.error) { toast(t("feedSyncFailed")); return; }
+  lastFeedKey = "";
+  await syncFeed();
+}
 
 function fmtTime(ts) {
   try {
@@ -74,7 +147,7 @@ function postCard(post) {
       <span class="avatar avatar-sm" style="background:${gradientFor(c.author)};--sz:26px;font-size:10px;">${esc(initials(c.author))}</span>
       <div class="comment-bubble"><strong>${esc(c.author)}</strong><span dir="auto">${esc(c.text)}</span></div>
     </div>`).join("");
-  const mine = post.author === state.user.name;
+  const mine = post.authorId ? post.authorId === state.user.id : post.author === state.user.name;
   const shown = post.comments.slice(0, 2);
   const hiddenCount = post.comments.length - shown.length;
   return `<article class="ig-post" data-post="${esc(post.id)}">
@@ -97,7 +170,10 @@ function postCard(post) {
       <span class="grow"></span>
       <button class="act save ${post.saved ? "is-on" : ""}" data-act="save" aria-pressed="${post.saved}" aria-label="${esc(t("savePost"))}">${icon("bookmark")}</button>
     </div>
-    ${post.likes ? `<div class="post-likes">${esc(String(post.likes))} ${esc(t("like"))}</div>` : ""}
+    ${(post.likes || post.reposts) ? `<div class="post-likes">${[
+      post.likes ? `${esc(String(post.likes))} ${esc(t("like"))}` : "",
+      post.reposts ? `${esc(String(post.reposts))} ${esc(t("repost"))}` : ""
+    ].filter(Boolean).join(" · ")}</div>` : ""}
     ${post.text ? `<p class="post-caption"><strong>${esc(post.author)}</strong> <span dir="${dirOf(post.lang)}">${esc(post.text)}</span></p>` : ""}
     ${hiddenCount > 0 ? `<button class="post-more" type="button" data-act="comment">${esc(t("viewAllComments"))} (${post.comments.length})</button>` : ""}
     <div class="comments">
@@ -115,7 +191,7 @@ function postCard(post) {
 }
 
 export function html() {
-  const posts = visiblePosts();
+  const posts = dbOn() ? state.posts : visiblePosts();
   const list = posts.length
     ? posts.map(postCard).join("")
     : `<div class="empty">${icon("spark")}<p>${esc(t("feedEmpty"))}</p></div>`;
@@ -185,11 +261,23 @@ async function handleFile(file) {
   refresh();
 }
 
-function publish() {
+async function publish() {
   const text = (document.getElementById("composerInput").value || "").trim();
   if (!text && !pendingMedia) { document.getElementById("composerInput").focus(); return; }
   const audience = document.getElementById("audienceSelect").value;
-  addPost({ text, media: pendingMedia ? { type: pendingMedia.type, src: pendingMedia.src } : null, audience });
+  const media = pendingMedia ? { type: pendingMedia.type, src: pendingMedia.src } : null;
+  if (dbOn()) {
+    const res = await createPost({ text, media, audience });
+    if (res && res.error) { toast(t("feedSyncFailed")); return; }
+    draft = "";
+    pendingMedia = null;
+    toast(t("toastPublished"));
+    lastFeedKey = "";
+    await syncFeed();
+    refresh();
+    return;
+  }
+  addPost({ text, media, audience });
   draft = "";
   pendingMedia = null;
   toast(t("toastPublished"));
@@ -280,10 +368,8 @@ function shareSheet(post) {
       toast(t("sharedToChat"));
       refresh();
     } else if (kind === "profile") {
-      post.reposted = true;
-      save();
+      setFlag(post, "reposted");
       toast(t("sharedToProfile"));
-      refresh();
     } else {
       copyText(post.text || "");
     }
@@ -313,7 +399,18 @@ function confirmDelete(post) {
     html: `<p class="muted">${esc(t("resetConfirm"))}</p>`,
     actions: [
       { label: t("cancel"), cls: "btn-outline" },
-      { label: t("delete"), cls: "btn-danger", onClick: () => { deletePost(post.id); toast(t("postDeleted")); refresh(); } }
+      { label: t("delete"), cls: "btn-danger", onClick: async () => {
+        if (dbOn()) {
+          const res = await removePost(post.id);
+          if (res && res.error) { toast(t("feedSyncFailed")); return; }
+          lastFeedKey = "";
+          await syncFeed();
+        } else {
+          deletePost(post.id);
+        }
+        toast(t("postDeleted"));
+        refresh();
+      } }
     ]
   });
 }
@@ -353,9 +450,9 @@ export function bind(root) {
     const post = state.posts.find((p) => p.id === card.getAttribute("data-post"));
     if (!post) return;
     const act = actBtn.getAttribute("data-act");
-    if (act === "like") { togglePostFlag(post.id, "liked"); refresh(); }
-    else if (act === "save") { togglePostFlag(post.id, "saved"); refresh(); }
-    else if (act === "repost") { togglePostFlag(post.id, "reposted"); refresh(); }
+    if (act === "like") { setFlag(post, "liked"); }
+    else if (act === "save") { setFlag(post, "saved"); }
+    else if (act === "repost") { setFlag(post, "reposted"); }
     else if (act === "share") { shareSheet(post); }
     else if (act === "delete") { confirmDelete(post); }
     else if (act === "comment") {
@@ -373,9 +470,13 @@ export function bind(root) {
     if (!card) return;
     const field = form.querySelector("input");
     if (!field.value.trim()) return;
-    addComment(card.getAttribute("data-post"), field.value);
+    const target = state.posts.find((p) => p.id === card.getAttribute("data-post"));
+    if (!target) return;
+    const body = field.value;
     field.value = "";
-    refresh();
+    submitComment(target, body);
   });
   }
+
+  ensureFeed();
 }

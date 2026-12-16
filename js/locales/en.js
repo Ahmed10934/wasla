@@ -55,6 +55,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   msgBack: "Back", msgDelete: "Delete conversation",
   msgDeleteHint: "It disappears only for you. A new message brings it back.",
   msgDeleted: "Conversation deleted", msgSending: "sending…",
+  feedSyncFailed: "Could not reach the server. Try again.",
   msgSendFailed: "Message not sent. Try again.",
   msgLoadFailed: "Can't load conversations right now.",
   msgOffline: "Messages need a connection.",
