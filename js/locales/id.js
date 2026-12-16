@@ -82,6 +82,7 @@ const LOCALE_ID = { dir: "ltr", name: "Bahasa Indonesia", t: {
   audPublic: "Semua anggota komunitas",
   audFollowers: "Hanya pengikutku",
   audPrivate: "Hanya aku",
+  accountPrivateHint: "Akunmu privat: hanya pengikutmu yang bisa melihat postingan dan profilmu.", accountPublicHint: "Akunmu publik: siapa pun di komunitas bisa melihat profil dan postinganmu.", publicNote: "Akunmu sekarang publik. Kamu bisa menutupnya kapan saja.", 
   privateNote: "Akun baru mulai privat. Kamu bisa membukanya kapan pun.",
   toPublicConfirm: "Kalau dibuat publik, setiap anggota komunitas bisa melihat profil dan kiriman publikmu. Lanjutkan?",
   mediaCloudNote: "Foto diperkecil dan diunggah ke penyimpanan privat. Hanya yang bisa melihat postingan yang dapat membukanya.",

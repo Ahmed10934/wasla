@@ -82,6 +82,7 @@ const LOCALE_TR = { dir: "ltr", name: "Türkçe", t: {
   audPublic: "Topluluğun tamamı",
   audFollowers: "Sadece takipçilerim",
   audPrivate: "Sadece ben",
+  accountPrivateHint: "Hesabın gizli: gönderilerini ve profilini yalnızca takipçilerin görür.", accountPublicHint: "Hesabın açık: topluluktaki herkes profilini ve gönderilerini görür.", publicNote: "Hesabın şu anda açık. İstediğin zaman gizleyebilirsin.", 
   privateNote: "Yeni hesaplar gizli başlar. İstediğin zaman açabilirsin.",
   toPublicConfirm: "Açık olursa topluluktaki herkes profilini ve açık gönderilerini görebilir. Devam edilsin mi?",
   mediaCloudNote: "Fotoğraflar küçültülüp özel depolamaya yüklenir. Yalnızca gönderiyi görebilenler açabilir.",

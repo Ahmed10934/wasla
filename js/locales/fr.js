@@ -82,6 +82,7 @@ const LOCALE_FR = { dir: "ltr", name: "Français", t: {
   audPublic: "Toute la communauté",
   audFollowers: "Seulement mes abonnées",
   audPrivate: "Moi seule",
+  accountPrivateHint: "Votre compte est privé : seuls vos abonnés voient vos publications et votre profil.", accountPublicHint: "Votre compte est public : toute la communauté voit votre profil et vos publications.", publicNote: "Votre compte est public en ce moment. Vous pouvez le fermer à tout moment.", 
   privateNote: "Les nouveaux comptes démarrent en privé. Tu peux passer en public quand tu veux.",
   toPublicConfirm: "En public, chaque membre de la communauté verra ton profil et tes publications publiques. Continuer ?",
   mediaCloudNote: "Les photos sont redimensionnées et envoyées dans un stockage privé. Seules les personnes qui voient la publication peuvent les ouvrir.",

@@ -115,6 +115,7 @@ const LOCALE_EN = { dir: "ltr", name: "English", t: {
   audPublic: "Everyone in the community",
   audFollowers: "Only my followers",
   audPrivate: "Only me",
+  accountPrivateHint: "Your account is private: only your followers can see your posts and profile.", accountPublicHint: "Your account is public: anyone in the community can see your profile and posts.", publicNote: "Your account is public right now, so everyone in the community can see it. You can close it any time.", 
   privateNote: "New accounts start private. You can open yours up whenever you choose.",
   toPublicConfirm: "If you go public, any member of the community can see your profile and your public posts. Continue?",
   mediaCloudNote: "Photos are resized and uploaded to private storage. Only people who can see the post can open them.",
