@@ -111,7 +111,7 @@ export function html() {
     </div>`;
 }
 
-function editProfile() {
+export function editProfile() {
   const wrap = document.createElement("div");
   wrap.innerHTML = `
     <div class="field">

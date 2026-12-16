@@ -336,6 +336,8 @@ export function bind(root) {
   const remove = root.querySelector("#removeMedia");
   if (remove) remove.addEventListener("click", () => { pendingMedia = null; refresh(); });
 
+  if (root.dataset.feedDelegated !== "1") {
+    root.dataset.feedDelegated = "1";
   root.addEventListener("click", (e) => {
     const storyBtn = e.target.closest("[data-story]");
     if (storyBtn) {
@@ -369,7 +371,10 @@ export function bind(root) {
     const card = e.target.closest("[data-post]");
     if (!card) return;
     const field = form.querySelector("input");
+    if (!field.value.trim()) return;
     addComment(card.getAttribute("data-post"), field.value);
+    field.value = "";
     refresh();
   });
+  }
 }

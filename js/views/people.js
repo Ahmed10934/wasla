@@ -12,6 +12,8 @@ let loading = false;
 let loaded = false;
 let failure = "";
 
+export function setResults(list) { results = list; }
+
 function personRow(p) {
   const name = p.display_name || t("msgSomeone");
   return `<div class="person-row">

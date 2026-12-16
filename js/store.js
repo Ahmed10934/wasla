@@ -36,12 +36,28 @@ export function freshState() {
 
 export const state = freshState();
 
+/* The old feed attached its delegated listeners on every render, so one comment
+ * submit could run once per accumulated listener and write the same comment many
+ * times. Collapse exact duplicates (same author, same text), keeping the first. */
+function dedupeComments(posts) {
+  for (const post of posts || []) {
+    if (!Array.isArray(post.comments)) continue;
+    const seen = new Set();
+    post.comments = post.comments.filter((c) => {
+      const key = String(c.author) + "\u0000" + String(c.text);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+}
+
 export function load() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
-    if (parsed && parsed.v === 2) Object.assign(state, parsed);
+    if (parsed && parsed.v === 2) { Object.assign(state, parsed); dedupeComments(state.posts); }
   } catch (e) {
     /* storage unavailable: run in memory for this session */
   }
