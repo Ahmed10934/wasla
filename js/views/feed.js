@@ -7,6 +7,7 @@ import {
 } from "../store.js";
 import { CONFIG } from "../config.js";
 import { openMember } from "./member.js";
+import { openPost as openPostScreen } from "./post.js";
 import { feedOn, loadFeed, createPost, removePost, addComment as addCommentDb, setLike, setSave, setRepost, watchFeed } from "../feed-data.js";
 
 let draft = "";
@@ -477,6 +478,11 @@ export function bindPostActions(root) {
       const val = storyBtn.getAttribute("data-story");
       if (val === "new") newStory(); else openStory(Number(val));
       return;
+    }
+    const openable = e.target.closest(".post-media img, .post-caption");
+    if (openable) {
+      const cardForPost = e.target.closest("[data-post]");
+      if (cardForPost) { openPostScreen(cardForPost.getAttribute("data-post")); go("post"); return; }
     }
     const authorBtn = e.target.closest(".post-author[data-author]");
     if (authorBtn) {

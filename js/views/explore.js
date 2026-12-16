@@ -2,7 +2,7 @@
 import { t } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, openSheet, go } from "../ui.js";
 import { feedOn, searchAll, loadFeed } from "../feed-data.js";
-import { postCard, bindPostActions, rememberPost } from "./feed.js";
+import { openPost as openPostScreen } from "./post.js";
 import { openMember } from "./member.js";
 
 let term = "";
@@ -107,11 +107,8 @@ async function loadGrid() {
 }
 
 function openPost(post) {
-  rememberPost(post);
-  const wrap = document.createElement("div");
-  wrap.innerHTML = postCard(post);
-  openSheet({ title: t("searchPostTitle"), node: wrap });
-  bindPostActions(wrap);
+  openPostScreen(post.id);
+  go("post");
 }
 
 export function bind(root) {

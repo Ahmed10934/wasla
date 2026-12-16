@@ -307,3 +307,102 @@ export async function loadActivity() {
   items.sort((a, b) => b.at - a.at);
   return { items: items.slice(0, 60), error: null };
 }
+
+/* ---------- one post, and the posts I marked ---------- */
+async function signPaths(sb, rows) {
+  const paths = [...new Set((rows || []).filter((p) => p.media_path).map((p) => p.media_path))];
+  const urls = new Map();
+  if (paths.length) {
+    const { data: signed } = await sb.storage.from("media").createSignedUrls(paths, SIGNED_URL_TTL);
+    for (const s of signed || []) if (s && s.signedUrl) urls.set(s.path, s.signedUrl);
+  }
+  return urls;
+}
+
+export async function loadPost(id) {
+  const sb = await client();
+  if (!sb) return { post: null, error: new Error("offline") };
+  const me = await meId(sb);
+  const { data: row, error } = await sb
+    .from("posts")
+    .select("id, author, body, media_path, media_type, audience, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) return { post: null, error };
+  if (!row) return { post: null, error: new Error("not found") };
+
+  const [comments, likes, saves, reposts] = await Promise.all([
+    sb.from("comments").select("id, author, body, created_at").eq("post", id).order("created_at", { ascending: true }).limit(300),
+    sb.from("post_likes").select("profile").eq("post", id),
+    sb.from("post_saves").select("profile").eq("post", id),
+    sb.from("post_reposts").select("profile").eq("post", id)
+  ]);
+
+  const people = new Set([row.author]);
+  for (const c of comments.data || []) people.add(c.author);
+  const { data: profs } = await sb.from("profiles").select("id, display_name, handle").in("id", [...people]);
+  const nameOf = new Map((profs || []).map((p) => [p.id, p.display_name]));
+  const handleOf = new Map((profs || []).map((p) => [p.id, p.handle]));
+  const urls = await signPaths(sb, [row]);
+  const src = row.media_path ? urls.get(row.media_path) : null;
+  const likeRows = likes.data || [];
+
+  return {
+    post: {
+      id: row.id,
+      authorId: row.author,
+      author: nameOf.get(row.author) || "",
+      handle: handleOf.get(row.author) || "",
+      lang: null,
+      audience: row.audience,
+      at: Date.parse(row.created_at),
+      text: row.body || "",
+      media: src ? { type: row.media_type || "image", src } : null,
+      likes: likeRows.length,
+      reposts: (reposts.data || []).length,
+      liked: likeRows.some((r) => r.profile === me),
+      saved: (saves.data || []).some((r) => r.profile === me),
+      reposted: (reposts.data || []).some((r) => r.profile === me),
+      comments: (comments.data || []).map((c) => ({
+        id: c.id,
+        authorId: c.author,
+        author: nameOf.get(c.author) || "",
+        handle: handleOf.get(c.author) || "",
+        text: c.body,
+        at: Date.parse(c.created_at)
+      })),
+      db: true
+    },
+    me,
+    error: null
+  };
+}
+
+export async function markedPosts(kind) {
+  const sb = await client();
+  if (!sb) return { posts: [], error: new Error("offline") };
+  const me = await meId(sb);
+  if (!me) return { posts: [], error: new Error("not signed in") };
+  const table = kind === "liked" ? "post_likes" : "post_saves";
+  const { data: marks, error } = await sb.from(table).select("post, created_at").eq("profile", me).order("created_at", { ascending: false }).limit(60);
+  if (error) return { posts: [], error };
+  const ids = (marks || []).map((m) => m.post);
+  if (!ids.length) return { posts: [], error: null };
+  const { data: rows } = await sb.from("posts").select("id, body, media_path, media_type, created_at").in("id", ids);
+  const urls = await signPaths(sb, rows || []);
+  const byId = new Map((rows || []).map((r) => [r.id, r]));
+  const posts = ids.map((id) => byId.get(id)).filter(Boolean).map((r) => ({
+    id: r.id,
+    text: r.body || "",
+    at: Date.parse(r.created_at),
+    media: r.media_path && urls.get(r.media_path) ? { type: r.media_type || "image", src: urls.get(r.media_path) } : null
+  }));
+  return { posts, error: null };
+}
+
+export async function memberByHandle(handle) {
+  const sb = await client();
+  if (!sb || !handle) return null;
+  const { data } = await sb.from("profiles").select("id").eq("handle", String(handle).replace(/^@/, "")).maybeSingle();
+  return data ? data.id : null;
+}

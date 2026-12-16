@@ -4,7 +4,7 @@ import { t, intlLocale } from "../i18n.js";
 import { esc, icon, initials, gradientFor, refresh, openSheet, toast, go } from "../ui.js";
 import { state } from "../store.js";
 import { membersOn, memberProfile, memberPosts, memberFollows, follow, unfollow, pendingRequests, respondRequest } from "../members.js";
-import { rememberPost, postCard, bindPostActions } from "./feed.js";
+import { openPost as openPostScreen } from "./post.js";
 
 let targetId = null;
 let profile = null;
@@ -182,19 +182,8 @@ export function bind(root) {
 
       const postBtn = e.target.closest("[data-memberpost]");
       if (postBtn) {
-        const id = postBtn.getAttribute("data-memberpost");
-        const found = posts.find((p) => p.id === id);
-        if (!found) return;
-        const full = {
-          id: found.id, authorId: targetId, author: profile ? profile.display_name : "",
-          lang: null, audience: "public", at: found.at, text: found.text, media: found.media,
-          likes: 0, reposts: 0, liked: false, saved: false, reposted: false, comments: [], db: true
-        };
-        rememberPost(full);
-        const wrap = document.createElement("div");
-        wrap.innerHTML = postCard(full);
-        openSheet({ title: t("searchPostTitle"), node: wrap });
-        bindPostActions(wrap);
+        openPostScreen(postBtn.getAttribute("data-memberpost"));
+        go("post");
       }
     });
   }

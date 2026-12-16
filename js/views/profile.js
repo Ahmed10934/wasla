@@ -4,8 +4,14 @@ import { t, dirOf } from "../i18n.js";
 import { esc, icon, initials, gradientFor, toast, openSheet, refresh, go } from "../ui.js";
 import { state, myPostCount, setAccountType, setHideFollowing, addFeedback, save } from "../store.js";
 import { setHandle, saveDisplayName, saveBio, backendOn } from "../backend.js";
+import { markedPosts, loadFeed } from "../feed-data.js";
+import { openPost } from "./post.js";
 
-let tab = "reposts";
+let tab = "posts";
+let marked = { saved: [], liked: [] };
+let markedLoaded = false;
+let markedLoading = false;
+let feedTried = false;
 let rating = 5;
 
 function badge() {
@@ -14,13 +20,23 @@ function badge() {
     : "";
 }
 
-function list() {
-  const posts = state.posts.filter((p) => (tab === "saved" ? p.saved : tab === "likes" ? p.liked : p.reposted));
+function tiles(posts, emptyIcon, emptyText) {
   if (!posts.length) {
-    return `<div class="empty">${icon("bookmark")}<p>${esc(t("profileEmpty"))}</p></div>`;
+    return `<div class="empty" style="padding:26px 10px;">${icon(emptyIcon)}<p>${esc(emptyText)}</p></div>`;
   }
-  return posts.map((p) => `<div class="mini-post"><strong>${esc(p.author)}</strong>
-      <p dir="${dirOf(p.lang)}">${esc(p.text || "—")}</p></div>`).join("");
+  return `<div class="profile-grid">${posts.map((p) => p.media && p.media.src
+    ? `<button class="grid-cell" type="button" data-open-post="${esc(p.id)}"><img src="${esc(p.media.src)}" alt="" loading="lazy" /></button>`
+    : `<button class="grid-cell grid-text" type="button" data-open-post="${esc(p.id)}"><span dir="auto">${esc((p.text || "").slice(0, 120))}</span></button>`).join("")}</div>`;
+}
+
+async function loadMarked() {
+  if (markedLoaded || markedLoading || !backendOn() || !state.user.id) return;
+  markedLoading = true;
+  const [saved, liked] = await Promise.all([markedPosts("saved"), markedPosts("liked")]);
+  marked = { saved: saved.error ? [] : saved.posts, liked: liked.error ? [] : liked.posts };
+  markedLoading = false;
+  markedLoaded = true;
+  refresh();
 }
 
 function myGrid() {
@@ -63,13 +79,13 @@ export function html() {
       </div>
     </div>
 
-    ${myGrid()}
-
     <div class="tabs-row" role="tablist">
-      ${[["reposts", "tabsReposts"], ["saved", "tabsSaved"], ["likes", "tabsLikes"]].map(([key, label]) => `
+      ${[["posts", "tabsPosts"], ["saved", "tabsSaved"], ["liked", "tabsLikes"]].map(([key, label]) => `
         <button class="btn btn-sm ${tab === key ? "btn-soft" : "btn-outline"}" role="tab" data-tab="${key}" aria-selected="${tab === key}">${esc(t(label))}</button>`).join("")}
     </div>
-    <div id="profileList">${list()}</div>
+    ${tab === "posts"
+      ? tiles(state.posts.filter((p) => p.authorId ? p.authorId === state.user.id : p.author === state.user.name), "image", t("profileNoPosts"))
+      : tiles(tab === "saved" ? marked.saved : marked.liked, tab === "saved" ? "bookmark" : "heart", tab === "saved" ? t("savedEmpty") : t("likedEmpty"))}
 
     <div class="card card-pad" style="margin-top:16px;">
       <div class="row-between" style="gap:14px;">
@@ -187,6 +203,12 @@ export function editProfile() {
 }
 
 export function bind(root) {
+  /* the posts tab reads the feed cache; make sure it is filled even if the
+     member opens the profile before the home screen */
+  if (!feedTried && !state.posts.length && backendOn() && state.user.id) {
+    feedTried = true;
+    loadFeed("forYou").then((res) => { if (!res.error && res.posts.length) { state.posts = res.posts; refresh(); } });
+  }
   root.querySelector("#editProfileBtn").addEventListener("click", editProfile);
   const toHome = root.querySelector("[data-go-home]");
   if (toHome) toHome.addEventListener("click", () => go("home"));
@@ -212,7 +234,13 @@ export function bind(root) {
 
   root.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => {
     tab = b.getAttribute("data-tab");
+    if (tab !== "posts") loadMarked();
     refresh();
+  }));
+
+  root.querySelectorAll("[data-open-post]").forEach((b) => b.addEventListener("click", () => {
+    openPost(b.getAttribute("data-open-post"));
+    go("post");
   }));
 
   root.querySelectorAll("[data-rate]").forEach((b) => b.addEventListener("click", () => {

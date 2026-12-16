@@ -675,3 +675,12 @@ html[dir="rtl"] .ic-back, html[dir="rtl"] .ic-share, html[dir="rtl"] .ic-send { 
 .req-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .req-row:last-child { border-bottom: 0; }
 .req-row .btn { flex: 0 0 auto; }
+
+/* ---------------- single post ---------------- */
+.post-screen { padding-bottom: 90px; }
+.post-screen .post-head { margin-bottom: 8px; }
+.post-comments { margin-top: 10px; }
+.comment-when { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.mention { border: 0; background: none; padding: 0; font: inherit; color: var(--brand); cursor: pointer; }
+.post-caption { cursor: pointer; }
+.post-media img { cursor: pointer; }
