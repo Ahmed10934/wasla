@@ -612,3 +612,12 @@ html[dir="rtl"] .ic-back, html[dir="rtl"] .ic-share, html[dir="rtl"] .ic-send { 
 @media (prefers-reduced-motion: reduce) {
   .skeleton { animation: none; }
 }
+
+/* WhatsApp-shaped status viewer: segmented bars that fill over the story duration */
+.story-bars { display: flex; gap: 4px; }
+.story-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); overflow: hidden; }
+.story-bar > span { display: block; height: 100%; width: 0; background: #fff; border-radius: 2px; }
+.story-bar.is-full > span { width: 100%; }
+.story-bar.is-active > span { animation: story-fill 5s linear forwards; }
+@keyframes story-fill { from { width: 0; } to { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .story-bar.is-active > span { animation: none; width: 100%; } }

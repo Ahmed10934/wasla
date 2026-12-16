@@ -10,6 +10,8 @@ import { CONFIG } from "../config.js";
 let draft = "";
 let pendingMedia = null;   // { type, src, name }
 let storyIndex = 0;
+let storyTimer = null;
+const STORY_MS = 5000;
 
 function fmtTime(ts) {
   try {
@@ -197,6 +199,7 @@ function publish() {
 export function openStory(index) {
   storyIndex = index;
   paintStory();
+  armStoryTimer();
   document.getElementById("storyView").hidden = false;
   const s = state.stories[storyIndex];
   if (s) markStorySeen(s.id);
@@ -208,7 +211,7 @@ export function paintStory() {
   const card = document.getElementById("storyCard");
   card.style.background = `linear-gradient(160deg, ${s.grad[0]}, ${s.grad[1]})`;
   document.getElementById("storyBars").innerHTML = state.stories
-    .map((_, i) => `<span class="story-bar ${i <= storyIndex ? "is-full" : ""}"><span></span></span>`).join("");
+    .map((_, i) => `<span class="story-bar ${i < storyIndex ? "is-full" : ""} ${i === storyIndex ? "is-active" : ""}"><span></span></span>`).join("");
   const av = document.getElementById("storyAvatar");
   av.textContent = initials(s.author);
   av.style.background = "rgba(255,255,255,.22)";
@@ -219,12 +222,22 @@ export function paintStory() {
   textEl.setAttribute("dir", dirOf(s.lang));
 }
 
+function armStoryTimer() {
+  clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => {
+    if (storyIndex + 1 < state.stories.length) { storyIndex += 1; paintStory(); armStoryTimer(); }
+    else closeStory();
+  }, STORY_MS);
+}
+
 export function nextStory() {
   if (storyIndex + 1 < state.stories.length) { storyIndex += 1; paintStory(); }
   else closeStory();
 }
 
 export function closeStory() {
+  clearTimeout(storyTimer);
+  storyTimer = null;
   document.getElementById("storyView").hidden = true;
   refresh();
 }
