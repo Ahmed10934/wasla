@@ -75,6 +75,11 @@ export function inboxMarkup(list, note) {
       <h2>${esc(t("msgTitle"))}</h2>
       <button class="icon-btn" type="button" id="newChatBtn" aria-label="${esc(t("msgNewChat"))}">${icon("plus", "ic-sm")}</button>
     </div>`;
+  const skeleton = `<div class="thread-list" id="inbox">
+      ${[1, 2, 3].map(() => `<div class="sk-row"><span class="skeleton sk-avatar"></span>
+        <span class="thread-body"><span class="skeleton sk-line w60"></span>
+        <span class="skeleton sk-line w35" style="margin-top:6px;"></span></span></div>`).join("")}
+    </div>`;
   const body = list.length
     ? `<div class="card thread-list" id="inbox">${list.map((r) => rowMarkup(r)).join("")}</div>`
     : `<div class="card card-pad" id="inbox">
@@ -116,11 +121,21 @@ export function threadMarkup(who, list) {
     </form>`;
 }
 
+function skeletonInbox() {
+  return `<div class="section-head"><h2>${esc(t("msgTitle"))}</h2></div>
+    <div class="thread-list">
+      ${[1, 2, 3, 4].map(() => `<div class="sk-row"><span class="skeleton sk-avatar"></span>
+        <span class="thread-body"><span class="skeleton sk-line w60"></span>
+        <span class="skeleton sk-line w35" style="margin-top:6px;"></span></span></div>`).join("")}
+    </div>`;
+}
+
 /* ---------- view ---------- */
 export function html() {
   if (!messagingOn()) return `<div class="card card-pad"><p class="muted">${esc(t("msgOffline"))}</p></div>`;
   if (!state.user.id) return `<div class="card card-pad"><p class="muted">${esc(t("msgSignIn"))}</p></div>`;
   if (open) return threadMarkup(open, msgs);
+  if (!rows.length && loading) return skeletonInbox();
   return inboxMarkup(rows, failure);
 }
 

@@ -576,3 +576,39 @@ html[data-theme="dark"] .bubble.me { color: var(--ink); }
 .person-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .person-body strong { font-size: 14.5px; }
 .person-body .tiny { color: var(--muted); font-size: 12.5px; }
+
+/* ================= design pass: the seven improvements ================= */
+/* 1. one spacing/type scale */
+:root { --t-xs: 11.5px; --t-sm: 12.5px; --t-md: 14px; --t-lg: 16px; --t-xl: 21px;
+        --tap: 44px; --gap-1: 4px; --gap-2: 8px; --gap-3: 12px; --gap-4: 16px; }
+.ig-brand { font-size: var(--t-xl); }
+.upd-head, .field-label { font-size: var(--t-sm); }
+.post-caption, .ig-bio, .person-body strong, .upd-body strong { font-size: var(--t-md); }
+.ig-name { font-size: var(--t-lg); }
+.tiny { font-size: var(--t-xs); }
+
+/* 2. every tap target at least 44px */
+.icon-btn, .btn, .tab, .act, .rate-btn, .lang-btn, .thread-row, .upd-row, .person-row .btn {
+  min-height: var(--tap);
+}
+.icon-btn { min-width: var(--tap); }
+.ig-post .act { min-height: var(--tap); }
+
+/* 3. one icon weight */
+.ic { stroke-width: 1.7; }
+
+/* 4. loading skeletons */
+.skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 37%, var(--surface-2) 63%);
+  background-size: 400% 100%; animation: sk 1.2s ease-in-out infinite; border-radius: 8px; }
+@keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.sk-row { display: flex; align-items: center; gap: var(--gap-3); padding: 10px 2px; }
+.sk-avatar { width: 46px; height: 46px; border-radius: 50%; flex: none; }
+.sk-line { height: 12px; border-radius: 6px; }
+.sk-line.w60 { width: 60%; } .sk-line.w35 { width: 35%; }
+
+/* 5. directional icons mirror in RTL */
+html[dir="rtl"] .ic-back, html[dir="rtl"] .ic-share, html[dir="rtl"] .ic-send { transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

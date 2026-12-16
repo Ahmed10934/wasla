@@ -12,7 +12,7 @@
   --surface-3: #EFE7E5;
   --ink: #1D1519;
   --ink-2: #453A40;
-  --muted: #7C6C72;
+  --muted: #6B5B61;   /* was #7C6C72: raised for readability on light surfaces */
   --line: #E9DFDF;
   --line-strong: #DCCFCF;
   --brand: #CC1B72;
@@ -76,7 +76,7 @@ html[data-theme="dark"] {
   --surface-3: #2A2226;
   --ink: #F6EFF1;
   --ink-2: #D3C6CB;
-  --muted: #A08E95;
+  --muted: #B4A2A9;   /* was #A08E95: raised for readability on dark surfaces */
   --line: #2E2529;
   --line-strong: #3A3034;
   --brand: #FF6FBE;
