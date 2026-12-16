@@ -6,12 +6,15 @@ import { state, myPostCount, setAccountType, setHideFollowing, addFeedback, save
 import { setHandle, saveDisplayName, saveBio, backendOn } from "../backend.js";
 import { markedPosts, loadFeed } from "../feed-data.js";
 import { openPost } from "./post.js";
+import { setShowLastSeen, showLastSeen } from "../last-seen.js";
 
 let tab = "posts";
 let marked = { saved: [], liked: [] };
 let markedLoaded = false;
 let markedLoading = false;
 let feedTried = false;
+let activityOn = true;
+let activityLoaded = false;
 let rating = 5;
 
 function badge() {
@@ -102,6 +105,18 @@ export function html() {
       <p class="tiny" style="margin-top:10px;display:flex;gap:7px;align-items:flex-start;">
         ${icon("lock", "ic-sm")}<span>${esc(t("privateNote"))}</span>
       </p>
+      <hr class="hr" />
+      <div class="row-between" style="gap:14px;">
+        <div class="grow">
+          <div class="label strong">${esc(t("activityStatus"))}</div>
+          <div class="hint">${esc(t("activityStatusHint"))}</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="activitySwitch" ${activityOn ? "checked" : ""} />
+          <span class="switch-track"></span>
+          <span class="sr-only">${esc(t("activityStatus"))}</span>
+        </label>
+      </div>
       <hr class="hr" />
       <div class="row-between" style="gap:14px;">
         <div class="grow">
@@ -225,6 +240,19 @@ export function bind(root) {
         { label: t("done"), cls: "btn-primary", onClick: () => { setAccountType("public"); refresh(); } }
       ]
     });
+  });
+
+  if (!activityLoaded && backendOn() && state.user.id) {
+    activityLoaded = true;
+    showLastSeen().then((on) => { activityOn = on; refresh(); });
+  }
+
+  root.querySelector("#activitySwitch")?.addEventListener("change", async (e) => {
+    const next = e.target.checked;
+    activityOn = next;
+    const res = await setShowLastSeen(next);
+    if (res.error) { activityOn = !next; toast(t("feedSyncFailed")); }
+    refresh();
   });
 
   root.querySelector("#hideFollowingSwitch").addEventListener("change", (e) => {
